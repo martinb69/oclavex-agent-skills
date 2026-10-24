@@ -43,6 +43,6 @@ Then ask, for example, "add Oclavex licensing to this app" or "where do I publis
 - Keep `skills/` free of anything agent-specific: only `name` and `description` in the frontmatter, links between
   files relative to the skill folder, no hooks or commands. Claude Code-only files belong in `.claude-plugin/`.
 - `skills/oclavex-app-integration/code/` holds copies of the SDK samples' licensing files, so the skill works without
-  network access. Don't edit them here: change the sample and run `pwsh tools/sync-agent-skills.ps1` from the
+  network access. Don't edit them here: change the sample and run `pwsh .github/scripts/sync-agent-skills.ps1` from the
   repository root (`-Check` fails when a copy is stale).
 - The plugin's version in `.claude-plugin/plugin.json` follows the SDK's release version.
