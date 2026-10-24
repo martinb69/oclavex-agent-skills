@@ -6,9 +6,7 @@ The licensing code comes from `code/dotnet/`; this page has what goes around it.
 
 Every package targets `netstandard2.0` and `net10.0`, except `Revenusion.Oclavex.Client.AspNetCore`, which is
 `net10.0` only. The SDK's README names .NET Framework, Unity, MAUI and mobile apps as the `netstandard2.0` targets.
-What the SDK's release check actually exercises: .NET 10 and .NET 8 are built and run (offline validation and an
-online activation), a .NET Framework 4.8.1 app is built but not run. Tell the user when their target is outside
-that, for example an older .NET Framework or Unity. Check the app's `TargetFramework` before you copy anything.
+Check the app's `TargetFramework` before you copy anything.
 
 | The app targets | What changes |
 |---|---|
