@@ -12,13 +12,19 @@ once for the app's lifetime with `OclavexTenant.TenantUrl`, the customer's activ
 matching file in `code/dotnet/AuthFlows/` instead ([sign-in.md](sign-in.md)). Packages and logging are in
 [languages/dotnet.md](languages/dotnet.md).
 
+The files are written for .NET 10. On .NET 8, .NET Framework or another `netstandard2.0` host, apply the changes in
+[languages/dotnet.md](languages/dotnet.md#target-frameworks) while you copy: `AnonymousAuthentication` is not
+available there, and .NET Framework needs a few older API forms.
+
 What the file does, and what to keep:
 
 - `UsePublicKeys(signingKeys)` pins every key by id; a license Oclavex didn't sign is refused.
 - `UseActivationCode(StaticActivationCodeProvider.Create(code))` supplies the code.
 - `UseNodeId(DeviceNodeId.Create())` ties the seat to this device. Activating again from the same device reuses its
   seat.
-- `AnonymousAuthentication`: the app ships with no secret.
+- `AnonymousAuthentication`: the app ships with no secret. It lives in the `net10.0`-only
+  `Revenusion.Oclavex.Client.AspNetCore` package; on other targets use the small `NoBearer` class from
+  [languages/dotnet.md](languages/dotnet.md#target-frameworks), which does the same.
 - `AccessLicenseAsync()` activates on the first call, then keeps the license in memory, validates it on every call
   and renews its lease on its own. Call it at start-up and whenever the app needs the license.
 - `UseFeature(license, code)` gates a feature: false when the license doesn't grant it. For a feature with a
