@@ -1,0 +1,72 @@
+# Choose how the app gets its license
+
+Oclavex needs to know who is asking before it issues a license. Ask the user how their app knows its user, then
+copy the matching file from `code/dotnet/AuthFlows/`. Each file's static `Builder(tenantUrl, signingKeys, …)`
+returns a configured `LicenseClientBuilder`; build the session from it and call `AccessLicenseAsync()`.
+
+| The app's situation | Flow | File | Portal setting (the `oclavex-portal-setup` skill) |
+|---|---|---|---|
+| The customer has a code; nobody signs in | activation code | `ActivationCodeLicensing.cs` | Anonymous, code for Any User |
+| Visitors try the app with no code and no account | anonymous try | `AnonymousTryLicensing.cs` | an offer with a try code |
+| The customer confirms an email address first | activation email | `ActivationEmailLicensing.cs` | email-verification level |
+| The customer types a code; sign in through the browser only if the license needs an account | browser sign-in | `BrowserSignInLicensing.cs` | Identify (log in), public client |
+| The customer signs in through the browser first, then the code activates on their account | browser sign-in first | `BrowserSignInLicensing.cs` with `signInFirst: true` | Identify (log in), public client |
+| The app has its own login screen | sign-in callback | `SignInLicensing.cs` | Identify (log in) |
+| The app already holds the user's access token | user token | `UserTokenLicensing.cs` | Identify (log in) |
+| A service or server with no user | machine | `MachineLicensing.cs` | as the entitlement requires |
+
+Every flow starts from the same builder: `UsePublicKeys`, `UseNodeId` (this device) and `UseOclavexHttpClient`
+(the tenant). Only the part that says who is asking differs.
+
+## Activation code
+
+The default; see [activation.md](activation.md). A code that needs a signed-in user is refused with
+`license.authentication_required` and `Requires` = `sign_in`: switch to a sign-in flow or ask the operator to set
+the offer to Anonymous.
+
+## Anonymous try
+
+`UseAnonymousTry(tryCode)` with the device's node id: the device is who the try is issued to. A device gets one try
+per offer. When it has ended, activation is refused with `403 license.try_ended`: show "Your free try has ended.
+Sign up to keep going." and offer the sign-up. Don't retry.
+
+## Activation email
+
+`UseActivationEmail(email)` together with the code. Oclavex emails a confirmation link and answers `409
+operation.pending` until it is clicked: tell the user to click the link, then activate again. Ask for the email
+address in the app, with a line saying what it is for.
+
+## Sign-in callback
+
+`UseSignIn(callback)`: the callback runs once when the server says a signed-in user is needed, returns the user's
+access token (or null when the user cancels), and the activation is retried once. The token is used for that call
+only.
+
+## Browser sign-in
+
+`UseBrowserSignIn(clientId)` opens the system browser on the tenant's sign-in page and activates once the user is
+back. It needs a **public client** registered by the operator under Settings → API credentials with the redirect
+`http://127.0.0.1/callback`; the app ships its client id, which isn't a secret. The SDK keeps no copy of the user's
+token: use `OnSignedIn` in `BrowserSignInOptions` if the app must keep it, and store it in the user's protected
+storage, not in a file in the install folder. On a machine without a browser, `OpenBrowser` on the options lets the
+app print the address instead.
+
+## User token
+
+The app passes an `IAuthenticationProvider` that returns the user's token. With an empty code, the server uses the
+license assigned to the signed-in user (`UseInteractiveUserActivation()`); that works when the user has exactly one
+entitlement. **A code sent together with interactive activation is refused with `403 license.forbidden_by_policy`**:
+send one or the other.
+
+## Machine
+
+A confidential client with the `client_credentials` grant signs in as the service. **Offer this flow only for
+services and servers the customer runs themselves**, never for an app shipped to end users: a secret inside a
+shipped app is no secret. The secret comes from the service's secret store or an environment variable
+(`OCLAVEX_CLIENT_SECRET`), never from source or a committed file. Activation needs no scope (`scope: ""`).
+
+## Trying a flow first
+
+Each flow can be seen working with the SDK's AuthFlowsDemo before the user copies it. Its setup
+(`AuthFlowsDemo.ProvisionSetup`) creates real entitlements with an admin credential. Suggest it only on a tenant
+the user has confirmed is a **sandbox**; the user types the credential at the setup's own prompt, never in the chat.

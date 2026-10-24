@@ -1,0 +1,78 @@
+# C and C++
+
+The C library is built from the SDK repository's C API; no prebuilt binary is published yet. Build steps are in
+the SDK repository's `cpp/README.md`. C++ uses the header-only RAII wrapper `oclavex.hpp` over the same calls. The
+examples are in `code/cpp/` (`basic_example.cpp`, `oclavex_demo.cpp`).
+
+## What the C API covers
+
+| Part | Available |
+|---|---|
+| Connect, activation (code, email), verify, gate, release | yes |
+| Metering: consume, preview, usage status, report usage | yes |
+| Offline: import a response or a receipt | yes; writing request and usage files is not |
+| Plans and plan changes, ratings and feedback, sign-in flows, tries, YubiKey | **no** |
+
+For a part marked no, tell the user it isn't available in C/C++. Don't write REST calls of your own instead.
+
+## Settings
+
+The C API reads no config file: the app passes everything by function call. Generate one header per environment
+and pick it at compile time:
+
+```c
+/* oclavex_settings.h - Managed by the oclavex-app-integration skill (connect.md). */
+#if defined(OCLAVEX_ENV_PRODUCTION)
+#  include "oclavex_settings.production.h"
+#elif defined(OCLAVEX_ENV_SANDBOX)
+#  include "oclavex_settings.sandbox.h"
+#elif defined(OCLAVEX_ENV_CI)
+#  include "oclavex_settings.ci.h"
+#else
+#  error "Define OCLAVEX_ENV_PRODUCTION, OCLAVEX_ENV_SANDBOX or OCLAVEX_ENV_CI"
+#endif
+```
+
+```c
+/* oclavex_settings.sandbox.h - Managed by the oclavex-app-integration skill (connect.md). Public values only. */
+#define OCLAVEX_TENANT_URL "https://acme-sandbox.oclavex.com/"
+static const struct { const char *key_id; const char *key; } OCLAVEX_SIGNING_KEYS[] = {
+    { "<key id>", "MIIBCgKCAQEA..." },
+};
+```
+
+In CMake, Release defines `OCLAVEX_ENV_PRODUCTION`, other configurations `OCLAVEX_ENV_SANDBOX`, and CI passes
+`-DOCLAVEX_ENV=CI`:
+
+```cmake
+set(OCLAVEX_ENV "" CACHE STRING "Production, Sandbox or CI; empty picks by configuration")
+if(OCLAVEX_ENV)
+  string(TOUPPER "${OCLAVEX_ENV}" _oclavex_env)
+  target_compile_definitions(app PRIVATE OCLAVEX_ENV_${_oclavex_env})
+else()
+  target_compile_definitions(app PRIVATE
+    $<IF:$<CONFIG:Release>,OCLAVEX_ENV_PRODUCTION,OCLAVEX_ENV_SANDBOX>)
+endif()
+```
+
+## The calls
+
+1. `oclavex_config_create()`, then `oclavex_config_set_server_url(config, OCLAVEX_TENANT_URL)`.
+2. `oclavex_config_add_public_key(config, key_id, key)` once per entry of `OCLAVEX_SIGNING_KEYS`. Always pass the
+   key id: mixing a NULL id with named keys returns `OCLAVEX_E_CONFIG`.
+3. `oclavex_config_set_activation_code(config, code)` with the customer's code (never a literal in source).
+   `oclavex_config_set_activation_email` for the email flow.
+4. `oclavex_config_set_license_store_dir` and `oclavex_config_set_transaction_store_dir` to folders in the user's
+   app data, so the license and unsent usage survive a restart.
+5. `oclavex_config_set_log_callback(config, OCLAVEX_LOG_WARNING, callback, user_data)`, and
+   `oclavex_config_set_error_callback` for failures in background work. Keep callbacks fast and thread-safe.
+6. `oclavex_client_create(config, &client)`; the config can be destroyed afterwards.
+7. `oclavex_access_license(client, timeout_ms, &license)`: `OCLAVEX_E_NOT_LICENSED` is a status, with the reason
+   in `oclavex_last_error_message()`. Destroy each license handle.
+8. Gate with `oclavex_license_is_operational(license)` and `oclavex_license_feature_is_valid(license, code)`;
+   values with `oclavex_license_feature_value`, allowances with `oclavex_license_usage_limit`.
+9. Metering: `oclavex_consume` writes the key it sent to `out_consumption->idempotency_key`; after
+   `OCLAVEX_E_NETWORK`, `OCLAVEX_E_TIMEOUT` or `OCLAVEX_E_SERVER_UNAVAILABLE`, retry the same usage with that key.
+   `OCLAVEX_E_SERVER_REJECTED` is a refusal: don't do the work. See [../metering.md](../metering.md).
+10. `oclavex_refresh_license` after a plan change; `oclavex_release_session` to give the seat back (after every
+    test run); `oclavex_client_destroy` on exit, which flushes usage.

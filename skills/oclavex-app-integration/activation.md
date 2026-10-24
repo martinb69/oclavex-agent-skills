@@ -1,0 +1,79 @@
+# Activate, verify, gate, release
+
+A customer types the activation code they bought. The app sends it with a fingerprint of the device; Oclavex gives
+the device one of the entitlement's seats and returns a **signed license token**. The app checks the signature
+against the pinned keys, keeps the license, and gates features on it.
+
+## .NET
+
+Copy `code/dotnet/BasicSample/ActivationCodeLicensing.cs` into the app, change its namespace, and construct it
+once for the app's lifetime with `OclavexTenant.TenantUrl`, the customer's activation code and
+`OclavexTenant.SigningKeys` ([connect.md](connect.md)). For another flow than "code only", start from the
+matching file in `code/dotnet/AuthFlows/` instead ([sign-in.md](sign-in.md)). Packages and logging are in
+[languages/dotnet.md](languages/dotnet.md).
+
+What the file does, and what to keep:
+
+- `UsePublicKeys(signingKeys)` pins every key by id; a license Oclavex didn't sign is refused.
+- `UseActivationCode(StaticActivationCodeProvider.Create(code))` supplies the code.
+- `UseNodeId(DeviceNodeId.Create())` ties the seat to this device. Activating again from the same device reuses its
+  seat.
+- `AnonymousAuthentication`: the app ships with no secret.
+- `AccessLicenseAsync()` activates on the first call, then keeps the license in memory, validates it on every call
+  and renews its lease on its own. Call it at start-up and whenever the app needs the license.
+- `UseFeature(license, code)` gates a feature: false when the license doesn't grant it. For a feature with a
+  metric, it also counts one use ([metering.md](metering.md)).
+- `Reason(result.Exception, result.ErrorMessage)` gives the server's own explanation of a failure. Show it to the
+  user; branch on `result.ErrorCodeName` and `result.Requires`, not on the text.
+- `DisposeAsync()` ends the session and sends the usage it still holds. Dispose on exit.
+
+Feature values: `license.FeatureValidation.GetLicenseFeature(code)` returns the feature with its `Value` (for
+example a number of seats) and `IsDenied`. Product custom properties marked Public are display metadata: never gate
+on them.
+
+### Where the customer's code lives
+
+The customer types the code once. Keep it in the user's own app data (for example under
+`Environment.SpecialFolder.ApplicationData`), never in the app's install folder or the repository. On the next start
+the app activates with it again and gets the same seat.
+
+## Lease and refresh
+
+- The SDK renews the **lease** before it runs out, but a renewal keeps the values the license was activated with.
+- To get **new values** (after a plan change, an add-on grant or the end of a trial), call
+  `Session.RefreshLicenseAsync()` and then `AccessLicenseAsync()` again. `code/dotnet/ConsumerDemo/PlanLicensing.cs`
+  shows it as `RefreshAsync`.
+
+## Release the seat
+
+`Session.ReleaseSessionAsync()` gives the seat back. Call it:
+
+- after every test run the skill makes, and in CI in a step that always runs;
+- when the customer moves the license to another device ("deactivate" in the app's menu).
+
+If the seat holder is gone (a test machine, a deleted VM), the operator frees it in the portal under
+**Activations**; that's the `oclavex-portal-setup` skill. Two clients on one PC (a REST script and the SDK) are two
+devices, because their fingerprints differ.
+
+## Evaluation tenants
+
+On an Evaluation tenant every license lasts 7 days and renews on activation, so a "perpetual" license shows an end
+date a week out. That's expected; production tenants don't do it. `license.LicenseValidation.NonProduction()` reads
+the token's `environment` and `notice` claims and returns null when there are none: show its notice when it isn't
+null. It doesn't detect an Evaluation tenant, so don't promise the user a test-environment banner from it.
+
+## Logging
+
+Turn on the SDK's logging at **Warning** and above (`UseLoggerFactory` on the builder, see
+[languages/dotnet.md](languages/dotnet.md#logging)). The SDK removes bearer tokens from its log, but not activation
+codes: don't raise the level to Debug or Trace in a shipped app, and tell the user that a Debug log may contain the
+code.
+
+## Run it once
+
+1. Build for Sandbox (Debug), with a test code from user secrets or `OCLAVEX_ACTIVATION_CODE`.
+2. Run, and show the user the status, session id, lease and the features the license grants.
+3. Release the session. Tell the user the seat is free again.
+
+If activation fails, read the error table in [SKILL.md](SKILL.md#errors) before changing code: most first-run
+failures are portal settings (product still Draft, security level, seats).

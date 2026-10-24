@@ -1,0 +1,53 @@
+# From a new product to an activation code
+
+Each step needs the one before it. Most refusals come from a skipped publish step, and the portal's "Getting
+started" checklist leaves several of them out.
+
+1. **Product.** Catalog → Products → New. The product code is permanent; pick it with care. A version is part of
+   the product (for example `1.0.0`).
+2. **Features.** On the product, add each feature with its type: Boolean (on or off), Numeric (a number such as
+   seats), Metered (counted usage, see [metering-and-addons.md](metering-and-addons.md)). Status **Published** is
+   for what customers pay for. **Preview** ("early access") is in license tokens too, but its definition may still
+   change.
+3. **Plan set and plans.** On the product's **Plans** tab, create a plan set, then its plans, and set each feature's
+   value per plan. Every plan should name every feature: a plan leaves a feature it doesn't name as it was.
+4. **Publish the plan set revision.** The revision's **⋮ → Lifecycle → Set Published**. Saving a plan doesn't
+   publish it. A product has one published plan set at a time; publishing another archives the old one.
+5. **Publish the product.** The product's row menu → lifecycle → Published (or Preview). An offer can't be
+   published while its product is Draft.
+6. **Offer.** On the product, create an offer and apply the plan. On its **Rules** tab, set the **Activation
+   security level** the app's flow needs: the default **Identify (log in)** refuses an app that activates with a
+   code alone; such an app needs **Anonymous** ([licensing-rules.md](licensing-rules.md)). Then publish the offer
+   from its row menu.
+7. **Order and entitlement.** From the offer, **New order**. The entitlement takes the offer's name, so two
+   entitlements can share a name: tell them apart by **Order ID** and the **Plan** tab. Check **Max activations**
+   (seats). "License Type: Floating" with no subscription and no end date gives a perpetual license (`"lic":
+   "perpetual"` in the token); there is no separate "Perpetual" switch.
+8. **Activation code.** The entitlement's row menu → **Create activation code…**. No code is created with the
+   entitlement. For an app that activates without sign-in, choose **Any User** under **Who can access the license**
+   (older codes show **Authentication requirement: Anonymous / Any User**). Codes are listed under **Licensing →
+   Activation codes**, by entitlement name only.
+9. **Connect your app.** Settings → **Connect your app** shows the tenant host, tenant name and the public signing
+   keys with their key ids, filled in for this tenant. Hand that snippet to the developer, with the environment.
+
+Ask the operator to confirm the result of each step before the next: the status column (Draft, Preview,
+Published), and for step 8 the code in the Activation codes list.
+
+## Seats
+
+An entitlement's **Max activations** is its number of seats. Each device that activates takes one; activating again
+from the same device reuses its seat. A developer's test run takes a seat too, so with one seat the next device is
+refused with `429 resource.limit-exceeded`.
+
+- **Licensing → Activations** lists the sessions, with device fingerprint and an "Evaluation" marker on the expiry
+  date of a 7-day evaluation license. The refusal doesn't name the holder: find it here.
+- Free a seat from the app first (it releases its own seat; the developer's skill does this after each test run).
+  If the device is gone, use **Release seat** on the row when the portal shows it.
+- Two clients on one PC (for example a REST script and the SDK) are two devices to Oclavex, because their
+  fingerprints differ.
+
+## Signing keys
+
+Settings → **License signing keys** lists every live key with its key id. Sandbox and staging tenants replace their
+key every week; the app pins every live key by id, so after a rotation the developer pastes the new list. Tell the
+developer when a new key appears.

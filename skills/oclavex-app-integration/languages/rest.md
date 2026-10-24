@@ -1,0 +1,76 @@
+# REST, for languages without an SDK
+
+These are the HTTP calls the .NET SDK makes. Every path is relative to the tenant URL
+(`https://<tenant>.<host>/`) and starts with `api/v1/provision/`. Errors are RFC 9457 problem details with `code`,
+`codeName`, `detail` and, on activation refusals, `requires`.
+
+Hardware keys and the offline file formats have no REST checklist here: they need the .NET SDK.
+
+## Authentication
+
+| Kind | Header | Used by |
+|---|---|---|
+| anonymous | none | activation with a code, tries, activation email |
+| session | `Authorization: Bearer <license token>` (the token the activation returned) | renew, release, plans, usage, ratings, feedback |
+| user | `Authorization: Bearer <user access token>` | activation as a signed-in user |
+
+## Activate, verify, renew, release
+
+1. **Activate:** `POST activations/license` (anonymous) with a JSON `LicenseRequestDto`: `activationCode` and a
+   stable device `fingerprint` (hash it on the device; never send raw hardware identifiers). The answer's
+   `licenseToken` is the license.
+   - Try: the same call with the try code as `activationCode` and `tryMode: true`; a fingerprint is required.
+   - Email: the same call with `email`; the server answers `409 operation.pending` until the emailed link is
+     clicked.
+2. **Verify the token** before using it. It is an RS256 JWT. Its signing key is named by the **`key_id` claim in
+   the payload** (not the header's `kid`). Look that id up in the pinned keys (base64 PKCS#1 `RSAPublicKey`);
+   refuse the token if the id isn't pinned or the signature fails. Check `nbf` and `exp`, and `lease_exp` when
+   present. Claims the app reads: `lic` (license model, for example `perpetual` or `trial`), `features`,
+   `usage_limits`, `products`, `trial_exp`, `max_ver`, `environment`, `notice`.
+3. **Cache** the token in the user's app data and verify it again at every start; activate again when it no longer
+   verifies or its lease has run out.
+4. **Renew:** `POST activations/renew` (session) before `lease_exp`; the answer replaces the token.
+5. **Release:** `POST activations/release` (session) gives the seat back: `204` on success. Call it after every test
+   run.
+
+## Plans
+
+| Call | Path |
+|---|---|
+| The plan, the trial, the plan after it | `GET consumer/me/session/plan` |
+| Request a plan change | `POST consumer/me/plan-change-requests` with `{ "requestedPlanName": "…" }` |
+| List requests | `GET consumer/me/plan-change-requests` |
+
+After a change, activate again (or renew) to get the new values.
+
+## Usage
+
+| Call | Path |
+|---|---|
+| Consume (counts) | `POST usage/consume/{metric}?amount=<n>&idempotencyKey=<key>` |
+| Preview (doesn't count) | `POST usage/preview-consume/{metric}?amount=<n>` |
+| Usage status (used, limit, tier, reset) | `GET usage/{sessionId}/{metric}/consumption` |
+
+- The idempotency key is a **query parameter**. Generate one per usage (a GUID), keep it when the answer didn't
+  arrive, and send the same key on the retry, so the usage counts once.
+- A quota refusal is not an HTTP error: the answer is a usage status whose policy blocks. Treat a blocking policy
+  as "refused, nothing counted".
+- Usage that already happened is uploaded in batches (`POST usage/transactions`); its record format is internal to
+  the SDK. Prefer consume calls in a REST integration.
+
+## Ratings and feedback
+
+| Call | Path |
+|---|---|
+| The rating question | `GET usage/rating-prompt`; empty when there is nothing to ask |
+| Rate | `POST consumer/me/rating` with the question's `productId`, `featureId`, `featureCode`, a `rating` of 1 to 5 and an optional `remark` |
+| Feedback | `POST consumer/me/feedback` with `kind` (`FeatureRequest`, `ProblemReport`, `GeneralComment`), `title`, `body` |
+
+`403 license.no_permission` means the vendor's plan has no user ratings. Ask the writer for an email address before
+sending one ([../feedback.md](../feedback.md)).
+
+## Before you rely on it
+
+These paths come from the .NET SDK's HTTP client, not from a published REST contract. Check each one against the
+API reference in the Oclavex docs (https://oclavex.com/docs/) for the tenant's version, and run every call once
+against the sandbox tenant before shipping.

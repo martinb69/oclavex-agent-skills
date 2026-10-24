@@ -1,0 +1,56 @@
+using Revenusion.Oclavex.Client.AspNetCore;
+using Revenusion.Oclavex.Client.LicenseConsumer;
+using Revenusion.Oclavex.Client.LicenseConsumer.Shared;
+using Revenusion.Oclavex.HttpConnector;
+
+namespace BasicSample;
+
+// This class turns an activation code into a license, checks which features the license grants, and records their
+// use. It has no user interface: copy this file into your own application. DeviceNodeId ties the license to the
+// device the app runs on.
+public sealed class ActivationCodeLicensing : IAsyncDisposable
+{
+    private readonly ILicenseSession _session;
+
+    // signingKeys maps each key id to its public key.
+    public ActivationCodeLicensing(string tenantUrl, string activationCode, IReadOnlyDictionary<string, string> signingKeys)
+    {
+        // The license is checked against your Oclavex account's public keys, so a license Oclavex did not sign is
+        // refused. Here the keys come from the settings BasicSample.ProvisionSetup saved. Your own app builds them into
+        // its code and passes them all with UsePublicKeys.
+        _session = new LicenseClientBuilder()
+            .UsePublicKeys(signingKeys)
+            .UseActivationCode(StaticActivationCodeProvider.Create(activationCode))
+            .UseNodeId(DeviceNodeId.Create())
+            .UseOclavexHttpClient(OclavexClientFactory.Create(tenantUrl, new AnonymousAuthentication()))
+            .UseTransactionProcessorBuilder()
+            .BuildSession();
+    }
+
+    // The license: activated the first time, then kept in memory, validated again on every call and renewed when its
+    // lease runs out. Call it whenever your application needs to know, for example at start-up. When it fails,
+    // Reason(result.Exception, result.ErrorMessage) says why.
+    public ValueTask<IResult<IEndUserLicenseAccessor>> ActivateAsync() => _session.AccessLicenseAsync();
+
+    // Gates a feature on the license: false when the license does not grant the feature. Every call reports the check
+    // to Oclavex, granted or refused. For a granted feature with a metric, the call also adds one use to its meter.
+    public static bool UseFeature(IEndUserLicenseAccessor license, string featureCode, decimal amount = 1m)
+    {
+        if (!license.FeatureValidation.IsValidFeature(featureCode))
+            return false;
+        license.AssetMonitoring?.GetByFeatureMetric(featureCode)?.Increment(amount);
+        return true;
+    }
+
+    // A license with no start or no end says so in words, not as a sentinel date.
+    public static string ValidityWords(DateTimeOffset from, DateTimeOffset until) =>
+        $"{(from == DateTimeOffset.MinValue ? "no start date" : $"from {from:yyyy-MM-dd}")}, {(until == DateTimeOffset.MaxValue ? "no end date" : $"until {until:yyyy-MM-dd}")}";
+
+    // Why a step failed: the server's own explanation when it sent one, otherwise the error message, which only names
+    // the request and its status.
+    public static string? Reason(Exception? exception, string? errorMessage) =>
+        exception is ApiProblemDetailsException { ProblemDetails.Detail: { Length: > 0 } detail } ? detail : errorMessage;
+
+    // Ends the session: stops its background work and sends the usage it still holds.
+    public ValueTask DisposeAsync() => _session.DisposeAsync();
+}

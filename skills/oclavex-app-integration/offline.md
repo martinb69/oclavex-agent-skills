@@ -1,0 +1,42 @@
+# A device that never goes online
+
+The license travels as files. Only the vendor's side reaches Oclavex.
+
+1. **On the device**, the app writes a *request file*: the activation code and the device's fingerprint.
+2. **The customer carries it to the vendor** (USB stick, email from another PC). The vendor's operator uploads it on
+   the portal's **Offline activation** page and gets a *response file*: a license signed for that one device.
+3. **Back on the device**, the app imports the response. It checks Oclavex's signature against the pinned keys and
+   refuses a license made for another device, then reads the license from disk at every start, with no network.
+
+The entitlement must allow offline activation; that's a portal setting (the `oclavex-portal-setup` skill).
+
+## .NET
+
+Copy `code/dotnet/OfflineActivationSample/OfflineLicensing.cs`. It needs the packages
+`Revenusion.Oclavex.Client.LicenseConsumer` and `Revenusion.Oclavex.Client.OfflineStore`, and no HTTP package.
+
+| Step | Call |
+|---|---|
+| Write the request | `OfflineLicensing.WriteRequestAsync(activationCode, path)` |
+| Import the response | `ImportResponseAsync(path)`: a failed result says why (wrong device, bad signature) |
+| Use the license, at every start | `AccessLicenseAsync()`, then gate with `UseFeature(license, code)` |
+| Report counted usage | `ExportUsageAsync(path)` writes a usage file for the vendor |
+| Install the vendor's receipt | `ImportReceiptAsync(path)`: renews the lease and clears the usage it counted |
+
+Construct it with `OclavexTenant.SigningKeys` and a license folder in the user's app data; the SDK keeps the
+installed license there, encrypted.
+
+## Usage and the lease
+
+- An offline license can have a **lease**: a date by which the vendor wants to hear from the device again. The
+  device reports by the same file trip: usage file out, receipt back.
+- Counted uses are kept in a file on the device and survive a restart. Usage counted after the usage file was
+  written stays, and goes out with the next report.
+- On an Evaluation, sandbox or staging tenant licenses are time-limited, so an offline license there shows a lease
+  even when the vendor set none.
+
+## C and C++
+
+The C API imports responses and receipts (`oclavex_import_offline_response_file`,
+`oclavex_import_offline_receipt_file`) and reads the license from `oclavex_config_set_license_store_dir`. It
+doesn't write request files; tell the user that part needs the .NET SDK or a vendor-side tool.
