@@ -29,7 +29,11 @@ Hardware keys and the offline file formats have no REST checklist here: they nee
    `usage_limits`, `products`, `trial_exp`, `max_ver`, `environment`, `notice`.
 3. **Cache** the token in the user's app data and verify it again at every start; activate again when it no longer
    verifies or its lease has run out.
-4. **Renew:** `POST activations/renew` (session) before `lease_exp`; the answer replaces the token.
+4. **Renew:** `POST activations/renew` (session) before `lease_exp`, with the device fingerprint in the
+   `X-Device-Fingerprint` header; the answer replaces the token, and only the latest token renews. A 401 means
+   activate again: a token past its `lease_exp` (`license.session_token_rejected`), an older token
+   (`license.token_superseded`, the license was renewed on another device) or another device's fingerprint
+   (`license.device_mismatch`).
 5. **Release:** `POST activations/release` (session) gives the seat back: `204` on success. Call it after every test
    run.
 
