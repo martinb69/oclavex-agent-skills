@@ -22,8 +22,8 @@ Hardware keys and the offline file formats have no REST checklist here: they nee
    - Try: the same call with the try code as `activationCode` and `tryMode: true`; a fingerprint is required.
    - Email: the same call with `email`; the server answers `409 operation.pending` until the emailed link is
      clicked.
-2. **Verify the token** before using it. It is an RS256 JWT. Its signing key is named by the **`key_id` claim in
-   the payload** (not the header's `kid`). Look that id up in the pinned keys (base64 PKCS#1 `RSAPublicKey`);
+2. **Verify the token** before using it. It is an RS256 JWT. Its signing key is named by the header's **`kid`**, the same id
+   as the payload's `key_id` claim (a token issued before the header carried it has only the claim). Look that id up in the pinned keys (base64 PKCS#1 `RSAPublicKey`);
    refuse the token if the id isn't pinned or the signature fails. Check `nbf` and `exp`, and `lease_exp` when
    present. Claims the app reads: `lic` (license model, for example `perpetual` or `trial`), `features`,
    `usage_limits`, `products`, `trial_exp`, `max_ver`, `environment`, `notice`.

@@ -22,7 +22,7 @@ rules in [SKILL.md](SKILL.md).
 
 ## The keys
 
-The token's `key_id` claim must match one pinned key exactly; the SDK never falls back to another key and never
+The key id the token names (its header's `kid`, or its `key_id` claim when it is older than the header) must match one pinned key exactly; the SDK never falls back to another key and never
 fetches keys at runtime. Pin **every live key** of the environment, so a rotation needs no downtime once the new
 key is listed.
 
