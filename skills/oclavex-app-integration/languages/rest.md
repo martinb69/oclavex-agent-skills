@@ -51,12 +51,14 @@ After a change, activate again (or renew) to get the new values.
 
 | Call | Path |
 |---|---|
-| Consume (counts) | `POST usage/consume/{metric}?amount=<n>&idempotencyKey=<key>` |
-| Preview (doesn't count) | `POST usage/preview-consume/{metric}?amount=<n>` |
-| Usage status (used, limit, tier, reset) | `GET usage/{sessionId}/{metric}/consumption` |
+| Consume (counts) | `POST usage/metrics/{metric}/consume` with `{ "amount": <n> }` and an `Idempotency-Key` header |
+| Preview (doesn't count) | `POST usage/metrics/{metric}/preview-consume` with `{ "amount": <n> }` |
+| Usage status (used, limit, tier, reset) | `GET usage/sessions/{sessionId}/metrics/{metric}/consumption` |
 
-- The idempotency key is a **query parameter**. Generate one per usage (a GUID), keep it when the answer didn't
-  arrive, and send the same key on the retry, so the usage counts once.
+- The idempotency key is the **`Idempotency-Key` header**. Generate one per usage (a GUID), keep it when the answer
+  didn't arrive, and send the same key on the retry, so the usage counts once.
+- A metric the entitlement does not track answers `404` with the code `license.metric_not_tracked`, on the status read
+  as well as on a consume.
 - A quota refusal is not an HTTP error: the answer is a usage status whose policy blocks. Treat a blocking policy
   as "refused, nothing counted".
 - Usage that already happened is uploaded in batches (`POST usage/transactions`); its record format is internal to
