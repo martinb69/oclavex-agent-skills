@@ -6,6 +6,10 @@ These are the HTTP calls the .NET SDK makes. Every path is relative to the tenan
 
 Hardware keys and the offline file formats have no REST checklist here: they need the .NET SDK.
 
+**Send your own `User-Agent`**, such as `Notewise/1.0`, on every call. The tenant's front door refuses some library
+defaults with `403` before the request reaches Oclavex: Python's `urllib` (`Python-urllib/3.x`) is one. The
+refusal is an HTML page, not a problem details body.
+
 ## Authentication
 
 | Kind | Header | Used by |
@@ -27,6 +31,10 @@ Hardware keys and the offline file formats have no REST checklist here: they nee
    refuse the token if the id isn't pinned or the signature fails. Check `nbf` and `exp`, and `lease_exp` when
    present. Claims the app reads: `lic` (license model, for example `perpetual` or `trial`), `features`,
    `usage_limits`, `products`, `trial_exp`, `max_ver`, `environment`, `notice`.
+   - **`features` is a string**, not an array: JSON text that holds an array of `{"code", "val", "enable"}`
+     objects, for example `"[{\"code\":\"export\",\"val\":\"true\",\"enable\":true}]"`. Parse the string first. A
+     feature is on when its entry exists with `enable: true`; for a switch, `val` is `"true"` or `"false"` as text,
+     and a metered feature may have no `val`.
 3. **Cache** the token in the user's app data and verify it again at every start; activate again when it no longer
    verifies or its lease has run out.
 4. **Renew:** `POST activations/renew` (session) before `lease_exp`, with the device fingerprint in the

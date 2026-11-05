@@ -42,6 +42,19 @@ address in the app, with a line saying what it is for.
 access token (or null when the user cancels), and the activation is retried once. The token is used for that call
 only.
 
+**Getting the token from the app's own login screen.** The screen asks for the user's Oclavex e-mail and password
+and exchanges them at the tenant's token endpoint with the password grant:
+`POST https://<tenant>.<host>/auth/connect/token`, form body `grant_type=password`, `client_id`, `username`,
+`password`, `scope=openid`. The answer's `access_token` is what the callback returns.
+- It needs a **public client** that allows the `password` grant: the operator ticks **password** under Allowed grant
+  types (Settings → API credentials). The portal calls that grant legacy, so offer browser sign-in first, and use
+  this only when the user wants the login screen inside the app.
+- Keep the password only for that one request: never in a file, a setting or a log.
+- A wrong password is `400 invalid_grant`: show "E-mail or password is wrong." and let the user try again.
+- The token call can fail like any network call. Catch the connection error (`HttpRequestException`, a timeout)
+  around it as well as around the activation, and show a plain message such as "Can't reach the license server.
+  Check the connection and try again.", never a stack trace.
+
 ## Browser sign-in
 
 `UseBrowserSignIn(clientId)` opens the system browser on the tenant's sign-in page and activates once the user is

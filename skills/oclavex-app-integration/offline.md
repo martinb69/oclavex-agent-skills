@@ -8,7 +8,13 @@ The license travels as files. Only the vendor's side reaches Oclavex.
 3. **Back on the device**, the app imports the response. It checks Oclavex's signature against the pinned keys and
    refuses a license made for another device, then reads the license from disk at every start, with no network.
 
-The entitlement must allow offline activation; that's a portal setting (the `oclavex-portal-setup` skill).
+The entitlement must allow offline activation; that's a portal setting (the `oclavex-portal-setup` skill). The
+code must be one for **Any User** (security level Anonymous): a device that never goes online can't sign anyone in.
+
+**The response takes a seat.** When the operator issues the response file, Oclavex counts the device as an active
+session (Licensing → Activations shows it, with its lease) until the lease ends. The device can't give the seat
+back over the network, so after a test run, or when a device is retired, tell the user to free it: **Release seat…**
+on that row of the Activations page.
 
 ## .NET
 

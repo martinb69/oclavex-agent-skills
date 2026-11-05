@@ -15,7 +15,8 @@ started" checklist leaves several of them out.
    publish it. A product has one published plan set at a time; publishing another archives the old one.
 5. **Publish the product.** The product's row menu → lifecycle → Published (or Preview). An offer can't be
    published while its product is Draft.
-6. **Offer.** On the product, create an offer and apply the plan. On its **Rules** tab, set the **Activation
+6. **Offer.** Catalog → **Offers** → **New offer**, for the product; the product's own page lists its offers but
+   has no button to make one. Apply the plan. On its **Rules** tab, set the **Activation
    security level** the app's flow needs: the default **Identify (log in)** refuses an app that activates with a
    code alone; such an app needs **Anonymous** ([licensing-rules.md](licensing-rules.md)). Then publish the offer
    from its row menu.
