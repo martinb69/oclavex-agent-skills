@@ -6,7 +6,7 @@ returns a configured `LicenseClientBuilder`; build the session from it and call 
 
 | The app's situation | Flow | File | Portal setting (the `oclavex-portal-setup` skill) |
 |---|---|---|---|
-| The customer has a code; nobody signs in | activation code | `ActivationCodeLicensing.cs` | Anonymous, code for Any User |
+| The customer has a code; nobody signs in | activation code | `ActivationCodeLicensing.cs` | Anonymous, code for Anyone with the code |
 | Visitors try the app with no code and no account | anonymous try | `AnonymousTryLicensing.cs` | an offer with a try code |
 | The customer confirms an email address first | activation email | `ActivationEmailLicensing.cs` | email-verification level |
 | The customer types a code; sign in through the browser only if the license needs an account | browser sign-in | `BrowserSignInLicensing.cs` | Identify (log in), public client |

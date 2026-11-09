@@ -53,6 +53,12 @@ public sealed class OfflineLicensing : IAsyncDisposable
             .Build();
     }
 
+    // The device a request names. With no fingerprint it is this PC, from its network adapters and its name; with one, the
+    // fingerprint made from that value. The Oclavex C library derives its device the same two ways, so a request written
+    // here fits a C or C++ app on this PC that sets the same fingerprint, or none.
+    public static INodeIdProvider DeviceOf(string? fingerprint) =>
+        fingerprint is null ? DeviceNodeId.Create() : StaticNodeId.Create(fingerprint);
+
     // Step 1, on the device: the request names the activation code and this device. It holds hashes of the device's
     // traits, not the traits themselves, so the file is safe to carry; the code is the one thing in it worth a little care.
     public static async Task<OfflineActivationRequest> WriteRequestAsync(string activationCode, string path, INodeIdProvider? nodeId = null)

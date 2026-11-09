@@ -25,8 +25,9 @@ started" checklist leaves several of them out.
    (seats). "License Type: Floating" with no subscription and no end date gives a perpetual license (`"lic":
    "perpetual"` in the token); there is no separate "Perpetual" switch.
 8. **Activation code.** The entitlement's row menu → **Create activation code…**. No code is created with the
-   entitlement. For an app that activates without sign-in, choose **Any User** under **Who can access the license**
-   (older codes show **Authentication requirement: Anonymous / Any User**). Codes are listed under **Licensing →
+   entitlement. For an app that activates without sign-in, open the **New activation code** dialog's
+   **Who can redeem the code** and choose **Anyone with the code**; it is greyed out while the entitlement's
+   security level is Identity Verification. Codes are listed under **Licensing →
    Activation codes**, by entitlement name only.
 9. **Connect your app.** Settings → **Connect your app** shows the tenant host, tenant name and the public signing
    keys with their key ids, filled in for this tenant. Hand that snippet to the developer, with the environment.

@@ -7,7 +7,7 @@ who may activate. Match it to the flow the app uses; ask the developer which one
 
 | App's flow | Security level | Activation code |
 |---|---|---|
-| Code only, nobody signs in | **Anonymous** | **Any User** under "Who can access the license" |
+| Code only, nobody signs in | **Anonymous** | **Anyone with the code** under "Who can redeem the code" |
 | Customer confirms an email address first | the email-verification level (API name `IdentityVerification`) | for that level |
 | Customer signs in (browser, own login screen, user token) | **Identify (log in)**, the default (API name `IdentityProvider`) | assigned to the user, or none when the user has exactly one entitlement |
 | A service with no user (client ID and secret) | as the entitlement requires | the code the service sends |
@@ -52,7 +52,7 @@ after the try code changes.
 ## YubiKey
 
 On the entitlement's or offer's **Rules** tab, turn on **Require a YubiKey to activate**. Set the activation
-security level to Anonymous when the app activates with a code alone, and create the code for **Any User**. Hardware
+security level to Anonymous when the app activates with a code alone, and create the code for **Anyone with the code**. Hardware
 keys need Professional or Enterprise (Evaluation includes them). Each key takes a seat of its own; the seat is the
 key's, so the same YubiKey on another PC uses the same seat.
 

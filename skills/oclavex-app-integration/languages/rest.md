@@ -10,6 +10,12 @@ Hardware keys and the offline file formats have no REST checklist here: they nee
 defaults with `403` before the request reaches Oclavex: Python's `urllib` (`Python-urllib/3.x`) is one. The
 refusal is an HTML page, not a problem details body.
 
+**Catch network failures around every call.** With no network, a refusing proxy or a timeout, the HTTP library
+raises its connection error and no problem details arrive: in Python's `requests` that is
+`requests.exceptions.RequestException` (it covers `ConnectionError`, `ProxyError` and `Timeout`), in `urllib`
+`urllib.error.URLError`. Catch it next to the problem-details handling and show one plain line, such as "Can't
+reach the license server. Check the connection and try again.", never a stack trace.
+
 ## Authentication
 
 | Kind | Header | Used by |
