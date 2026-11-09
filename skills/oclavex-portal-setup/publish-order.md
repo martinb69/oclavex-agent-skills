@@ -38,7 +38,7 @@ Published), and for step 8 the code in the Activation codes list.
 
 An entitlement's **Max activations** is its number of seats. Each device that activates takes one; activating again
 from the same device reuses its seat. A developer's test run takes a seat too, so with one seat the next device is
-refused with `429 resource.limit-exceeded`.
+refused with `409 license.seat_limit_reached`.
 
 - **Licensing → Activations** lists the sessions, with device fingerprint and an "Evaluation" marker on the expiry
   date of a 7-day evaluation license. The refusal doesn't name the holder: find it here.

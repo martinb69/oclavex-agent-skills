@@ -1,6 +1,6 @@
 ---
 name: oclavex-app-integration
-description: Adds Oclavex licensing to an app - stores the tenant and pinned signing keys per environment (Production, Sandbox, CI), picks the activation flow (code, try, email, sign-in, user token, service), writes the activation, feature gates, plans and trial, metered usage, ratings and feedback, offline (file) activation and YubiKey code, and runs it once against the sandbox tenant. Use for Oclavex SDK (.NET, C/C++) or REST work in a code project, refreshing signing keys, or an Oclavex error in an app such as 429 resource.limit-exceeded, license.authentication_required, license.try_ended, operation.pending, or "signed by key ... which this application does not pin". For portal setup, use oclavex-portal-setup.
+description: Adds Oclavex licensing to an app - stores the tenant and pinned signing keys per environment (Production, Sandbox, CI), picks the activation flow (code, try, email, sign-in, user token, service), writes the activation, feature gates, plans and trial, metered usage, ratings and feedback, offline (file) activation and YubiKey code, and runs it once against the sandbox tenant. Use for Oclavex SDK (.NET, C/C++) or REST work in a code project, refreshing signing keys, or an Oclavex error in an app such as 409 license.seat_limit_reached, license.authentication_required, license.try_ended, operation.pending, or "signed by key ... which this application does not pin". For portal setup, use oclavex-portal-setup.
 license: MIT
 ---
 
@@ -63,7 +63,7 @@ part it names.
 
 | codeName or message | Means | Part |
 |---|---|---|
-| `resource.limit-exceeded` (429), `license.seat_limit_reached`, "Maximum number of activations reached" | All seats taken, often by a test run | [activation.md](activation.md#release-the-seat) |
+| `license.seat_limit_reached` (409), "Every seat is in use on another device" | All seats taken, often by a test run | [activation.md](activation.md#release-the-seat) |
 | "signed by key '…', which this application does not pin" | The tenant's signing key rotated (weekly on sandbox and staging) | [connect.md](connect.md#refresh-the-keys) |
 | "pin every live key with its id" | A single key was pinned without its key id | [connect.md](connect.md#the-keys) |
 | A key starting with `MIIBIjAN` is refused | SPKI format; the SDK takes PKCS#1 (`MIIBCgKCAQEA…`) | [connect.md](connect.md#the-keys) |
