@@ -77,4 +77,6 @@ endif()
    `OCLAVEX_E_NETWORK`, `OCLAVEX_E_TIMEOUT` or `OCLAVEX_E_SERVER_UNAVAILABLE`, retry the same usage with that key.
    `OCLAVEX_E_SERVER_REJECTED` is a refusal: don't do the work. See [../metering.md](../metering.md).
 10. `oclavex_refresh_license` after a plan change; `oclavex_release_session` to give the seat back (after every
-    test run); `oclavex_client_destroy` on exit, which flushes usage.
+    test run); `oclavex_client_destroy` on exit, which flushes usage. A license imported from an offline response
+    file can't give its seat back: the release returns `OCLAVEX_E_RELEASE_NOT_POSSIBLE_HERE`, the license keeps
+    working, and the user asks the vendor to free the seat.
