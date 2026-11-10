@@ -41,6 +41,8 @@ public sealed class PlanLicensing : ILicensing
             .UsePublicKeys(signingKeys)
             .UseActivationCode(StaticActivationCodeProvider.Create(activationCode))
             .UseNodeId(DeviceNodeId.Create())
+            // Keeps the license on disk in the user's app data, so the app starts licensed offline until its lease ends.
+            .UseLicenseStoreBuilder()
             .UseOclavexHttpClient(http)
             // Uploads the usage the app records, in the background and on FlushAsync. Usage it couldn't upload waits in
             // memory, and is lost when the app ends: UseFileTransactionStore(folder) keeps it across a restart.

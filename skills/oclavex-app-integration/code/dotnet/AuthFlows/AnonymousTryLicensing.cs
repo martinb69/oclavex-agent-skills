@@ -22,6 +22,8 @@ public static class AnonymousTryLicensing
             .UsePublicKeys(signingKeys)
             .UseAnonymousTry(tryCode)
             .UseNodeId(DeviceNodeId.Create())
+            // Keeps the license on disk in the user's app data, so the app starts licensed offline until its lease ends.
+            .UseLicenseStoreBuilder()
             .UseOclavexHttpClient(OclavexClientFactory.Create(tenantUrl, new AnonymousAuthentication()));
     }
 }

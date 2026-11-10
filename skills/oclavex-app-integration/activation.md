@@ -24,8 +24,14 @@ What the file does, and what to keep:
   seat.
 - `AnonymousAuthentication`: the app ships with no secret. It is in `Revenusion.Oclavex.HttpConnector`, so it works
   on every target framework.
-- `AccessLicenseAsync()` activates on the first call, then keeps the license in memory, validates it on every call
-  and renews its lease on its own. Call it at start-up and whenever the app needs the license.
+- `UseLicenseStoreBuilder(...)` keeps the license on disk, in the user's app data (`%AppData%\<app>\License` on
+  Windows, `~/.config/<app>/License` elsewhere). The next start is licensed from that copy without waiting on the
+  network, offline too, until the license's lease ends. Keep it: without a store the license lives in memory only,
+  and an app started offline or while the tenant is down is refused.
+- `AccessLicenseAsync()` activates on the first call, then validates the license on every call and renews its lease
+  on its own. Call it at start-up and whenever the app needs the license. Offline, it serves the stored license while
+  `license.LicenseValidation.LeaseStatus` is `Fresh` or `Stale`; at `StaleLockout` the lease has ended and the
+  device has to go online once. A license with no lease time serves offline for as long as it is valid.
 - `UseFeature(license, code)` gates a feature: false when the license doesn't grant it. For a feature with a
   metric, it also counts one use ([metering.md](metering.md)).
 - `Reason(result.Exception, result.ErrorMessage)` gives the server's own explanation of a failure. Show it to the

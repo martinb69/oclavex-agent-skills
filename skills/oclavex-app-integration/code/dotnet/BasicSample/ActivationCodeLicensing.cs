@@ -1,4 +1,5 @@
 using Revenusion.Oclavex.Client.LicenseConsumer;
+using Revenusion.Oclavex.Client.LicenseConsumer.Services.Store;
 using Revenusion.Oclavex.Client.LicenseConsumer.Shared;
 using Revenusion.Oclavex.HttpConnector;
 
@@ -11,8 +12,10 @@ public sealed class ActivationCodeLicensing : IAsyncDisposable
 {
     private readonly ILicenseSession _session;
 
-    // signingKeys maps each key id to its public key.
-    public ActivationCodeLicensing(string tenantUrl, string activationCode, IReadOnlyDictionary<string, string> signingKeys)
+    // signingKeys maps each key id to its public key. licenseFolder is where the license is kept on disk: leave it out to
+    // keep it in the user's own app data (%AppData%\<app>\License on Windows, ~/.config/<app>/License elsewhere).
+    public ActivationCodeLicensing(string tenantUrl, string activationCode, IReadOnlyDictionary<string, string> signingKeys,
+        string? licenseFolder = null)
     {
         // The license is checked against your Oclavex account's public keys, so a license Oclavex did not sign is
         // refused. Here the keys come from the settings BasicSample.ProvisionSetup saved. Your own app builds them into
@@ -22,12 +25,20 @@ public sealed class ActivationCodeLicensing : IAsyncDisposable
             .UseActivationCode(StaticActivationCodeProvider.Create(activationCode))
             .UseNodeId(DeviceNodeId.Create())
             .UseOclavexHttpClient(OclavexClientFactory.Create(tenantUrl, new AnonymousAuthentication()))
+            // The license is kept on disk, so the next start is licensed from that copy without waiting on the network,
+            // offline too, until the license's lease ends.
+            .UseLicenseStoreBuilder(store =>
+            {
+                if (licenseFolder != null)
+                    store.UseLicenseFolderLocation(LicenseFileStore.LicenseFolderLocation.UserDefined, licenseFolder);
+            })
             .UseTransactionProcessorBuilder()
             .BuildSession();
     }
 
-    // The license: activated the first time, then kept in memory, validated again on every call and renewed when its
-    // lease runs out. Call it whenever your application needs to know, for example at start-up. When it fails,
+    // The license: activated the first time, then kept on disk, validated again on every call and renewed before its
+    // lease runs out. Offline, the stored license serves while license.LicenseValidation.LeaseStatus is Fresh or Stale;
+    // at StaleLockout the device has to go online once. Call it whenever your application needs to know, for example at start-up. When it fails,
     // Reason(result.Exception, result.ErrorMessage) says why.
     public ValueTask<IResult<IEndUserLicenseAccessor>> ActivateAsync() => _session.AccessLicenseAsync();
 

@@ -22,6 +22,8 @@ public static class ActivationEmailLicensing
             .UsePublicKeys(signingKeys)
             .UseActivationCode(StaticActivationCodeProvider.Create(activationCode))
             .UseNodeId(DeviceNodeId.Create())
+            // Keeps the license on disk in the user's app data, so the app starts licensed offline until its lease ends.
+            .UseLicenseStoreBuilder()
             .UseActivationEmail(email)
             .UseOclavexHttpClient(OclavexClientFactory.Create(tenantUrl, new AnonymousAuthentication()));
     }

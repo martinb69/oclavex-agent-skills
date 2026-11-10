@@ -26,6 +26,8 @@ public static class UserTokenLicensing
         var builder = new LicenseClientBuilder()
             .UsePublicKeys(signingKeys)
             .UseNodeId(DeviceNodeId.Create())
+            // Keeps the license on disk in the user's app data, so the app starts licensed offline until its lease ends.
+            .UseLicenseStoreBuilder()
             .UseOclavexHttpClient(OclavexClientFactory.Create(tenantUrl, user));
 
         return string.IsNullOrEmpty(activationCode)
