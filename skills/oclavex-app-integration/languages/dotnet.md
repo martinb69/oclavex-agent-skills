@@ -11,24 +11,12 @@ Check the app's `TargetFramework` before you copy anything.
 | The app targets | What changes |
 |---|---|
 | `net10.0` | Nothing: copy the files as they are. |
-| `net8.0` (or 9) | No `AspNetCore` package: replace `AnonymousAuthentication` (below). In `YubiKeyLicensing.cs`, `X509CertificateLoader.LoadCertificate(bytes)` is .NET 9+: use `new X509Certificate2(bytes)` on .NET 8. |
-| .NET Framework, Unity, other `netstandard2.0` hosts | As for .NET 8, plus `<LangVersion>latest</LangVersion>` in the project, because the files use newer C# syntax. A few newer APIs need their older form; see below. |
+| `net8.0` (or 9) | In `YubiKeyLicensing.cs`, `X509CertificateLoader.LoadCertificate(bytes)` is .NET 9+: use `new X509Certificate2(bytes)` on .NET 8. |
+| .NET Framework, Unity, other `netstandard2.0` hosts | `<LangVersion>latest</LangVersion>` in the project, because the files use newer C# syntax. A few newer APIs need their older form; see below. |
 
-**Without the `AspNetCore` package**, add this class to the app and use `new NoBearer()` wherever a copied file says
-`new AnonymousAuthentication()`; drop its `using Revenusion.Oclavex.Client.AspNetCore;` line:
-
-```csharp
-using Revenusion.Oclavex.HttpConnector;
-
-// Sends requests without a bearer token: the app activates with the activation code alone.
-public sealed class NoBearer : IAuthenticationProvider
-{
-    public Task<string> GetAccessTokenAsync(CancellationToken cancellationToken = default) => Task.FromResult("");
-}
-```
-
-`ClientCredentialsAuthentication` (the machine flow, [../sign-in.md](../sign-in.md#machine)) is in the same
-`net10.0` package, so that flow needs a .NET 10 service.
+`AnonymousAuthentication` and `ClientCredentialsAuthentication` (the machine flow,
+[../sign-in.md](../sign-in.md#machine)) are in `Revenusion.Oclavex.HttpConnector`, which every target gets through
+`Revenusion.Oclavex.Client.LicenseConsumer.Connected`. No copied file needs the `AspNetCore` package.
 
 **On .NET Framework**, build after copying and fix each error with the older equivalent. These are the ones in
 the current files:
@@ -41,7 +29,7 @@ the current files:
 | No `Deconstruct` for `KeyValuePair` (`foreach (var (keyId, publicKey) in signingKeys)`, in `OfflineLicensing.cs` and `YubiKeyLicensing.cs`) | `foreach (var (keyId, publicKey) in signingKeys.Select(pair => (pair.Key, pair.Value)))` |
 | `FirstOrDefault` can't be inferred on `certificate.Extensions` (`YubiKeyLicensing.cs`) | `certificate.Extensions.Cast<X509Extension>().FirstOrDefault(…)` |
 
-With these, every copied file except `MachineLicensing.cs` builds for `net8.0` and `net481`.
+With these, every copied file builds for `net8.0` and `net481`.
 
 ## Packages
 
@@ -49,13 +37,10 @@ With these, every copied file except `MachineLicensing.cs` builds for `net8.0` a
 |---|---|
 | Activation and the license (every app) | `Revenusion.Oclavex.Client.LicenseConsumer`, `Revenusion.Oclavex.Client.LicenseConsumer.Connected` |
 | Plans, usage, ratings and feedback | the same two: they hang off the license session |
-| `AnonymousAuthentication`, `ClientCredentialsAuthentication`, dependency injection in ASP.NET Core | `Revenusion.Oclavex.Client.AspNetCore` (`net10.0` only; it brings the two above) |
+| `AnonymousAuthentication`, `ClientCredentialsAuthentication` | the same two: they bring `Revenusion.Oclavex.HttpConnector`, where both live |
+| Dependency injection in an ASP.NET Core or generic host | `Revenusion.Oclavex.Client.AspNetCore` (`net10.0` only; it brings the two above) |
 | Offline activation by file | `Revenusion.Oclavex.Client.LicenseConsumer`, `Revenusion.Oclavex.Client.OfflineStore` |
 | YubiKey | `Revenusion.Oclavex.Client.HardwareKeys`, and `Revenusion.Oclavex.Client.OfflineStore` for files |
-
-The copied files that activate without a sign-in use `AnonymousAuthentication` (all but `OfflineLicensing.cs`,
-`UserTokenLicensing.cs` and `MachineLicensing.cs`): on .NET 10 add `Revenusion.Oclavex.Client.AspNetCore`, on any
-other target use `NoBearer` from above.
 
 Never add `Revenusion.Oclavex.Client.Admin` to the app the vendor ships: it changes the vendor's account and
 needs an admin credential. It belongs in a back-office tool.
@@ -68,9 +53,9 @@ first, and use nuget.org when it is there.
 ## Namespaces
 
 The samples' `using` lines are the reference: `Revenusion.Oclavex.Client.LicenseConsumer` (the builder, the
-license), `Revenusion.Oclavex.Client.LicenseConsumer.Shared` (`IResult`), `Revenusion.Oclavex.Client.AspNetCore`
-(authentication, .NET 10 only), `Revenusion.Oclavex.HttpConnector` (`OclavexClientFactory`,
-`IAuthenticationProvider`, `ApiProblemDetailsException`),
+license), `Revenusion.Oclavex.Client.LicenseConsumer.Shared` (`IResult`), `Revenusion.Oclavex.HttpConnector`
+(`OclavexClientFactory`, `AnonymousAuthentication`, `ClientCredentialsAuthentication`, `IAuthenticationProvider`,
+`ApiProblemDetailsException`),
 `Revenusion.Oclavex.Client.LicenseConsumer.Monitoring` and `Revenusion.Oclavex.Client` (usage and plan types such
 as `ConsumptionOutcome` and `AssetMeteredUsageStatusDto`). When a type doesn't resolve, search the copied file's
 `using` lines before guessing.

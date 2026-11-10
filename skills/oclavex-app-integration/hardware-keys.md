@@ -10,8 +10,7 @@ hardware keys (Professional, Enterprise or Evaluation). In the portal, the entit
 ## .NET
 
 Copy `code/dotnet/YubiKeySample/YubiKeyLicensing.cs` (and `ILicensing.cs`, or drop the interface). Packages:
-`Revenusion.Oclavex.Client.HardwareKeys`, `Revenusion.Oclavex.Client.AspNetCore`, and
-`Revenusion.Oclavex.Client.OfflineStore` for activation by file.
+`Revenusion.Oclavex.Client.HardwareKeys`, and `Revenusion.Oclavex.Client.OfflineStore` for activation by file.
 
 ```csharp
 await using var licensing = new YubiKeyLicensing("Your Company", options: null, licenseFolder);
