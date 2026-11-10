@@ -12,7 +12,7 @@ C++ standard, call the C functions directly. The examples are in `code/cpp/` (`b
 |---|---|
 | Connect, activation (code, email), verify, gate, release | yes |
 | Metering: consume, preview, usage status, report usage | yes |
-| Offline: import a response or a receipt | yes; writing request and usage files is not |
+| Offline: import a response or a receipt, write the usage file (`oclavex_export_offline_usage`) | yes; writing request files is not |
 | Plans and plan changes, ratings and feedback, sign-in flows, tries, YubiKey | **no** |
 
 For a part marked no, tell the user it isn't available in C/C++. Don't write REST calls of your own instead.
