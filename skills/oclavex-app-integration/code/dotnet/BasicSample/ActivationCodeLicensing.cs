@@ -1,4 +1,3 @@
-using Revenusion.Oclavex.Client.AspNetCore;
 using Revenusion.Oclavex.Client.LicenseConsumer;
 using Revenusion.Oclavex.Client.LicenseConsumer.Shared;
 using Revenusion.Oclavex.HttpConnector;

@@ -1,6 +1,5 @@
 using System.Runtime.ExceptionServices;
 using Revenusion.Oclavex.Client;
-using Revenusion.Oclavex.Client.AspNetCore;
 using Revenusion.Oclavex.Client.LicenseConsumer;
 using Revenusion.Oclavex.Client.LicenseConsumer.Monitoring;
 using Revenusion.Oclavex.Client.LicenseConsumer.Shared;

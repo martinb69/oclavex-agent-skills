@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Revenusion.Oclavex.Client;
-using Revenusion.Oclavex.Client.AspNetCore;
 using Revenusion.Oclavex.Client.LicenseConsumer;
 using Revenusion.Oclavex.Client.LicenseConsumer.Features.OfflineActivation;
 using Revenusion.Oclavex.Client.LicenseConsumer.Services.Store;
