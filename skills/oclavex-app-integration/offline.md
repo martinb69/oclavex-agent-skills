@@ -44,5 +44,7 @@ installed license there, encrypted.
 ## C and C++
 
 The C API imports responses and receipts (`oclavex_import_offline_response_file`,
-`oclavex_import_offline_receipt_file`) and reads the license from `oclavex_config_set_license_store_dir`. It
-doesn't write request files; tell the user that part needs the .NET SDK or a vendor-side tool.
+`oclavex_import_offline_receipt_file`), writes the usage file for the vendor (`oclavex_export_offline_usage`; set
+`oclavex_config_set_transaction_store_dir` so counted usage survives a restart), and reads the license from
+`oclavex_config_set_license_store_dir`. It doesn't write request files; tell the user that part needs the .NET SDK
+or a vendor-side tool.
