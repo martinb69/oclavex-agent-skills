@@ -9,7 +9,8 @@ Oclavex takes a Metered feature but counts nothing.
 2. **Monitored asset.** Saving the feature does **not** create its meter. The feature list's **Usage tracking**
    column shows **+ Create**: click it, and the **Create monitored asset** dialog opens with the metric name, unit
    and type filled in. Save it.
-3. **Period.** On the product's **Monitoring** tab → **Quota** → **Add metered usage**. It is created at once, with
+3. **Period.** On the product's **Monitoring** tab, open the monitored asset and its **Quota** tab, and add the
+   metered usage there. It is created at once, with
    Period **Month** and **Resets at the calendar boundary** (00:00 UTC on the 1st). Change it only if the operator
    wants another period.
 4. **Allowance per plan.** In the plan grid, give the metered feature the value option **Tiered absolute** and set
@@ -44,7 +45,7 @@ Policy **None** on an **Over usage** tier also refuses, as Deny does; choose Den
    Multiply or Tiered. For "+500 images", use **Add 500**; check the result on the add-on's **Effective values** tab.
 2. **Publish it** from its row menu. Only a published add-on can be granted, and a published add-on can't be
    edited.
-3. **Grant it** on the entitlement: **Plan** tab → **Entitlement Add-ons**, at the bottom below Custom override.
+3. **Grant it** on the entitlement: **Plan** tab → **Add-ons**, at the bottom below Custom override.
    The **Grow → Add-on grants** page only lists grants. Set **Starts** and **Expires**; times are stored as 00:00.
 4. **Align the dates with the quota period.** Start and end a grant on period boundaries (for a monthly quota: 1
    November to 1 December). How a grant counts in a partly covered month is not documented yet, so don't promise a

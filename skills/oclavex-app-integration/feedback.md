@@ -10,7 +10,8 @@ The calls are on `Session.Feedback`, shown in `code/dotnet/ConsumerDemo/PlanLice
 
 ## Rate a feature
 
-1. `GetRatingPromptAsync()` returns the question Oclavex wants this customer to answer, or null when it has none.
+1. `GetRatingPromptAsync()` returns a result whose value is the question Oclavex wants this customer to answer,
+   or null when it has none. The sample wraps it as `GetRatingQuestionAsync()`, which returns the question or null.
    The question comes from the vendor's rating campaign, not from the app, so it can change without a release.
 2. Show `question.Question`, take a rating of **1 to 5** and an optional remark.
 3. `RateAsync(question, rating, remark)`.
@@ -20,8 +21,10 @@ for the customer.
 
 ## Send feedback
 
-`SendFeedbackAsync(kind, title, text, contactEmail)`, with `FeedbackKind.ProblemReport`, `FeatureRequest` or
-`GeneralComment`. It returns the stored item, marked New.
+`Session.Feedback.SendFeedbackAsync(kind, title, text, contactEmail)`, with `FeedbackKind.ProblemReport`,
+`FeatureRequest` or `GeneralComment`. It returns the stored item, marked New. The sample's own
+`SendFeedbackAsync(kind, title, text)` passes no `contactEmail`: add that parameter to the wrapper when the app
+sends a reply address.
 
 - Title 1 to 100 characters, text 1 to 5,120. Check before sending.
 - Oclavex takes 20 items a day from one activation; show a friendly message when it refuses more.
