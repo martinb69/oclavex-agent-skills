@@ -57,7 +57,8 @@ const char* lease_name(oclavex_lease_status_t lease) {
 
 // Failures the library handles on its own — a background upload, usage it had to drop — never
 // reach the calling code; this is where they surface. It runs on any thread and must not throw.
-void on_error(oclavex_status_t status, const char* message, void*) {
+// OCLAVEX_CALL gives it the library's calling convention whatever the compiler's default is.
+void OCLAVEX_CALL on_error(oclavex_status_t status, const char* message, void*) {
     std::cerr << "oclavex (status " << status << "): " << message << '\n';
 }
 
