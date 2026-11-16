@@ -57,7 +57,8 @@ the app activates with it again and gets the same seat.
 
 ## Release the seat
 
-`Session.ReleaseSessionAsync()` gives the seat back. Call it:
+`Session.ReleaseSessionAsync()` gives the seat back. It sends the usage the session still holds first, so no
+`FlushAsync()` is needed before it. Call it:
 
 - after every test run the skill makes, and in CI in a step that always runs;
 - when the customer moves the license to another device ("deactivate" in the app's menu).
