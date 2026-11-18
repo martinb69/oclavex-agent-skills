@@ -1,7 +1,7 @@
 # C and C++
 
-The C library is built from the SDK repository's C API; no prebuilt binary is published yet. Build steps are in
-the SDK repository's `cpp/README.md`. `oclavex.h` is a plain C header (`stdint.h`, `extern "C"`), usable from C
+The C library is built from the SDK repository's C API. Each SDK release carries it prebuilt for `linux-x64` and
+`win-x64`; where to get it and the build steps are in the SDK repository's `cpp/README.md`. `oclavex.h` is a plain C header (`stdint.h`, `extern "C"`), usable from C
 and from any C++ version. The header-only RAII wrapper `oclavex.hpp` over the same calls needs **C++17**; on an older
 C++ standard, call the C functions directly. The examples are in `code/cpp/` (`basic_example.cpp`,
 `oclavex_demo.cpp`); they use the wrapper. The library is built for `linux-x64` and `win-x64`.

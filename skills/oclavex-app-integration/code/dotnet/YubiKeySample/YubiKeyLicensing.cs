@@ -320,7 +320,7 @@ public sealed class YubiKeyLicensing : ILicensing
         (_, ActivationRequirements.HardwareKeyTouch) => LicensingProblem.NeedsTouch,
         // Every key takes a seat of its own, so another key on the same YubiKey (another vendor name) needs one too.
         ("resource.limit-exceeded" or "license.seat_limit_reached", _) => LicensingProblem.NoFreeSeat,
-        ("license.forbidden_by_policy", _) => LicensingProblem.ForbiddenByPolicy,
+        ("license.forbidden_by_policy" or "license.expired", _) => LicensingProblem.ForbiddenByPolicy,
         _ => exception switch
         {
             YubiKeyException { Failure: YubiKeyFailure.NoKey } => LicensingProblem.NoYubiKey,

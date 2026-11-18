@@ -57,10 +57,10 @@ the app activates with it again and gets the same seat.
 
 ## Release the seat
 
-`ReleaseSessionAsync()` on the license session gives the seat back. The copied licensing classes keep their
-session private and have no release method, so add one that calls it: on `_client.Session` in `PlanLicensing.cs`,
-on `_session` in `ActivationCodeLicensing.cs`. `code/dotnet/YubiKeySample/YubiKeyLicensing.cs` shows the call.
-Call it:
+`ReleaseSessionAsync()` on the license session gives the seat back. It sends the usage the session still holds
+first, so no `FlushAsync()` is needed before it. The copied licensing classes keep their session private and have
+no release method, so add one that calls it: on `_client.Session` in `PlanLicensing.cs`, on `_session` in
+`ActivationCodeLicensing.cs`. `code/dotnet/YubiKeySample/YubiKeyLicensing.cs` shows the call. Call it:
 
 - after every test run the skill makes, and in CI in a step that always runs;
 - when the customer moves the license to another device ("deactivate" in the app's menu).

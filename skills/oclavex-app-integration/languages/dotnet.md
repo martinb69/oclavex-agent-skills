@@ -50,10 +50,9 @@ newer sample file can add one.
 Never add `Revenusion.Oclavex.Client.Admin` to the app the vendor ships: it changes the vendor's account and
 needs an admin credential. It belongs in a back-office tool.
 
-**Before the first release on nuget.org**, `dotnet add package` finds nothing. Then the user either references the
-SDK projects from a checkout of the SDK repository, or packs a local feed at version `0.0.0-local`; the SDK's
-README ("Installation") has both. Check with `dotnet package search Revenusion.Oclavex.Client.LicenseConsumer`
-first, and use nuget.org when it is there.
+The packages are on nuget.org as a beta, which NuGet lists as a pre-release: `dotnet add package <id> --prerelease`.
+To work against an SDK build that is not released, the user either references the SDK projects from a checkout
+of the SDK repository, or packs a local feed at version `0.0.0-local`; the SDK's README ("Installation") has both.
 
 ## Namespaces
 

@@ -40,7 +40,7 @@ Pick the part that matches the task and read it before giving the first step:
 | What the operator sees | Why | What to do |
 |---|---|---|
 | Offer publish refused: product "is still Draft in the catalog" | The product must be published (or in Preview) first | Publish the product from its row menu, then the offer ([publish-order.md](publish-order.md)) |
-| "A limit on the current plan has been reached ... Maximum number of offers reached" | The tenant's plan limit (3 offers on Evaluation); the message doesn't name it | Open **Your plan**, then archive an offer or upgrade |
+| "A limit on the current plan has been reached ... Your plan allows 3 offers, and all of them are in use" | The tenant's plan limit (3 offers on Evaluation). An archived offer still counts against it | Archive an offer no active order uses, then delete it (only Delete frees a place), or upgrade; **Your plan** shows the limit |
 | The app gets `401 license.authentication_required` with `Requires` `sign_in` or `verified_email` | The offer or entitlement asks for a signed-in user or a confirmed email, or the code isn't for **Anyone with the code** | Set the activation security level the app's flow needs ([licensing-rules.md](licensing-rules.md)) |
 | The app gets `409 license.seat_limit_reached`, "Every seat is in use on another device" | Every seat is taken, often by a developer's test run | Find the holder under **Activations** ([publish-order.md](publish-order.md#seats)) |
 | The app gets `403 license.try_ended` | The device used its one try on this offer | Expected; see tries in [licensing-rules.md](licensing-rules.md#tries) |
