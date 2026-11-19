@@ -1,7 +1,7 @@
 # C and C++
 
-The C library is built from the SDK repository's C API; no prebuilt binary is published yet. Build steps are in
-the SDK repository's `cpp/README.md`. `oclavex.h` is a plain C header (`stdint.h`, `extern "C"`), usable from C
+The C library is built from the SDK repository's C API. Each SDK release carries it prebuilt for `linux-x64` and
+`win-x64`; where to get it and the build steps are in the SDK repository's `cpp/README.md`. `oclavex.h` is a plain C header (`stdint.h`, `extern "C"`), usable from C
 and from any C++ version. The header-only RAII wrapper `oclavex.hpp` over the same calls needs **C++17**; on an older
 C++ standard, call the C functions directly. The examples are in `code/cpp/` (`basic_example.cpp`,
 `oclavex_demo.cpp`); they use the wrapper. The library is built for `linux-x64` and `win-x64`.
@@ -61,7 +61,8 @@ endif()
 
 1. `oclavex_config_create()`, then `oclavex_config_set_server_url(config, OCLAVEX_TENANT_URL)`.
 2. `oclavex_config_add_public_key(config, key_id, key)` once per entry of `OCLAVEX_SIGNING_KEYS`. Always pass the
-   key id: mixing a NULL id with named keys returns `OCLAVEX_E_CONFIG`.
+   key id: mixing a NULL id with named keys returns `OCLAVEX_E_CONFIG`. `code/cpp/basic_example.cpp` pins one key
+   without an id to stay short; don't copy that part, because the app then breaks when a second key is added.
 3. `oclavex_config_set_activation_code(config, code)` with the customer's code (never a literal in source).
    `oclavex_config_set_activation_email` for the email flow.
 4. `oclavex_config_set_license_store_dir` and `oclavex_config_set_transaction_store_dir` to folders in the user's

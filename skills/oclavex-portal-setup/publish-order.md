@@ -21,7 +21,7 @@ started" checklist leaves several of them out.
    code alone; such an app needs **Anonymous** ([licensing-rules.md](licensing-rules.md)). Then publish the offer
    from its row menu.
 7. **Order and entitlement.** From the offer, **New order**. The entitlement takes the offer's name, so two
-   entitlements can share a name: tell them apart by **Order ID** and the **Plan** tab. Check **Max activations**
+   entitlements can share a name: tell them apart by **Order ID** and the **Plan** tab. Check **Max Activations**
    (seats). "License Type: Floating" with no subscription and no end date gives a perpetual license (`"lic":
    "perpetual"` in the token); there is no separate "Perpetual" switch.
 8. **Activation code.** The entitlement's row menu → **Create activation code…**. No code is created with the

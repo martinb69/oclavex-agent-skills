@@ -59,7 +59,7 @@ reach the license server. Check the connection and try again.", never a stack tr
 | Request a plan change | `POST consumer/me/plan-change-requests` with `{ "requestedPlanName": "…" }` |
 | List requests | `GET consumer/me/plan-change-requests` |
 
-After a change, activate again (or renew) to get the new values.
+After a change, activate again to get the new values. A renewal keeps the values the license was activated with.
 
 ## Usage
 

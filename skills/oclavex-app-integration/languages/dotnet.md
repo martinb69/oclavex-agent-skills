@@ -4,8 +4,9 @@ The licensing code comes from `code/dotnet/`; this page has what goes around it.
 
 ## Target frameworks
 
-Every package targets `netstandard2.0` and `net10.0`, except `Revenusion.Oclavex.Client.AspNetCore`, which is
-`net10.0` only. The SDK's README names .NET Framework, Unity, MAUI and mobile apps as the `netstandard2.0` targets.
+Every package an app embeds targets `netstandard2.0` and `net10.0`, except
+`Revenusion.Oclavex.Client.AspNetCore`, which is `net10.0` only. The two vendor-side packages,
+`Revenusion.Oclavex.Client.Admin` and `Revenusion.Oclavex.DtoModels.Admin`, are `netstandard2.0` only. The SDK's README names .NET Framework, Unity, MAUI and mobile apps as the `netstandard2.0` targets.
 Check the app's `TargetFramework` before you copy anything.
 
 | The app targets | What changes |
@@ -29,7 +30,11 @@ the current files:
 | No `Deconstruct` for `KeyValuePair` (`foreach (var (keyId, publicKey) in signingKeys)`, in `OfflineLicensing.cs` and `YubiKeyLicensing.cs`) | `foreach (var (keyId, publicKey) in signingKeys.Select(pair => (pair.Key, pair.Value)))` |
 | `FirstOrDefault` can't be inferred on `certificate.Extensions` (`YubiKeyLicensing.cs`) | `certificate.Extensions.Cast<X509Extension>().FirstOrDefault(…)` |
 
-With these, every copied file builds for `net8.0` and `net481`.
+The copied files also rely on two project settings the samples have: `<ImplicitUsings>enable</ImplicitUsings>`
+and `<Nullable>enable</Nullable>`. In a project without them, add the missing `using` lines (`System`,
+`System.Collections.Generic`, `System.Threading`, `System.Threading.Tasks`) and enable nullable in the file with
+`#nullable enable`. Build after copying: the list above covers the errors known for `net8.0` and `net481`, and a
+newer sample file can add one.
 
 ## Packages
 
@@ -45,10 +50,9 @@ With these, every copied file builds for `net8.0` and `net481`.
 Never add `Revenusion.Oclavex.Client.Admin` to the app the vendor ships: it changes the vendor's account and
 needs an admin credential. It belongs in a back-office tool.
 
-**Before the first release on nuget.org**, `dotnet add package` finds nothing. Then the user either references the
-SDK projects from a checkout of the SDK repository, or packs a local feed at version `0.0.0-local`; the SDK's
-README ("Installation") has both. Check with `dotnet package search Revenusion.Oclavex.Client.LicenseConsumer`
-first, and use nuget.org when it is there.
+The packages are on nuget.org as a beta, which NuGet lists as a pre-release: `dotnet add package <id> --prerelease`.
+To work against an SDK build that is not released, the user either references the SDK projects from a checkout
+of the SDK repository, or packs a local feed at version `0.0.0-local`; the SDK's README ("Installation") has both.
 
 ## Namespaces
 
@@ -81,7 +85,7 @@ Pass the app's logger factory to the builder, at Warning and above:
 
 ```csharp
 using var loggerFactory = LoggerFactory.Create(logging => logging
-    .AddConsole()                                   // or the app's own providers
+    .AddConsole()                                   // from Microsoft.Extensions.Logging.Console, or the app's own providers
     .AddFilter("Revenusion.Oclavex", LogLevel.Warning));
 
 var builder = new LicenseClientBuilder()

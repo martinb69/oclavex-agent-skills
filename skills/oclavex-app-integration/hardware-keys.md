@@ -29,7 +29,7 @@ var checkedNow = await licensing.CheckAsync();   // before a licensed feature: i
 - **Touch.** `new YubiKeyOptions { TouchPolicy = YubiKeyTouchPolicy.Always }` makes the key sign only after a touch
   (within 15 seconds). The policy is fixed when the key is created: changing it means unbinding and creating the key
   again.
-- **Slots.** The key goes into a free retired PIV slot (82 to 95) and never touches slots 9A, 9C, 9D, 9E. If the
+- **Slots.** The key goes into a free retired PIV slot (hexadecimal 82 to 95, so `0x82` to `0x95` in code) and never touches slots 9A, 9C, 9D, 9E. If the
   customer's organization assigns slots, set `YubiKeyOptions.PreferredSlot`.
 - **Offline.** `WriteRequestAsync` writes a request the key signs; `InstallResponseAsync` and `ReadInstalledAsync`
   install and read the license, with the key's challenge first.
@@ -43,8 +43,8 @@ var checkedNow = await licensing.CheckAsync();   // before a licensed feature: i
 | `hardware_key.attestation_refused` | `NotGenuine` |
 | `hardware_key.proof_refused` | `ProofRefused` |
 | `license.hardware_keys_not_licensed` | `PlanLacksHardwareKeys`: the vendor's plan has no hardware keys |
-| `Requires` = `SignIn` or `VerifiedEmail` | `NeedsSignIn`: set the offer to Anonymous, or use a sign-in flow |
-| `Requires` = `HardwareKeyTouch` | `NeedsTouch`: the license needs a key with touch |
+| `Requires` = `sign_in` or `verified_email` | `NeedsSignIn`: set the offer to Anonymous, or use a sign-in flow |
+| `Requires` = `hardware_key_touch` | `NeedsTouch`: the license needs a key with touch |
 | `resource.limit-exceeded`, `license.seat_limit_reached` | `NoFreeSeat`: unbind the old key, or the operator releases its seat |
 | `license.forbidden_by_policy` | `ForbiddenByPolicy` |
 
