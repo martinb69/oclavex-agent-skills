@@ -61,6 +61,11 @@ public sealed class ActivationCodeLicensing : IAsyncDisposable
     public static string? Reason(Exception? exception, string? errorMessage) =>
         exception is ApiProblemDetailsException { ProblemDetails.Detail: { Length: > 0 } detail } ? detail : errorMessage;
 
-    // Ends the session: stops its background work and sends the usage it still holds.
+    // Frees the device's seat on the server and removes the stored license, for example when the user moves the license
+    // to another computer. The next ActivateAsync then activates online again.
+    public Task<IResult> ReleaseAsync() => _session.ReleaseSessionAsync();
+
+    // Stops the session's background work and sends the usage it still holds. The seat stays held and the license stays
+    // on disk, so the next start is licensed from that copy, offline too. Call ReleaseAsync first to free the seat.
     public ValueTask DisposeAsync() => _session.DisposeAsync();
 }
