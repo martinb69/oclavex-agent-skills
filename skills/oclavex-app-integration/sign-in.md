@@ -51,6 +51,9 @@ and exchanges them at the tenant's token endpoint with the password grant:
   this only when the user wants the login screen inside the app.
 - Keep the password only for that one request: never in a file, a setting or a log.
 - A wrong password is `400 invalid_grant`: show "E-mail or password is wrong." and let the user try again.
+- A right password on an account with a second sign-in step (an authenticator code, a passkey, or a tenant that
+  requires one) is `400 interaction_required`: the grant can't do that step, so switch to browser sign-in for that
+  user instead of asking for the password again.
 - The token call can fail like any network call. Catch the connection error (`HttpRequestException`, a timeout)
   around it as well as around the activation, and show a plain message such as "Can't reach the license server.
   Check the connection and try again.", never a stack trace.
