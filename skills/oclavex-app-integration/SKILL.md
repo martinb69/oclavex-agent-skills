@@ -63,7 +63,7 @@ part it names.
 
 | codeName or message | Means | Part |
 |---|---|---|
-| `license.seat_limit_reached` (409), "Every seat is in use on another device" | All seats taken, often by a test run | [activation.md](activation.md#release-the-seat) |
+| `license.seat_limit_reached` (409), "Every seat on this license is in use" | All seats taken, often by a test run | [activation.md](activation.md#release-the-seat) |
 | "signed by key '…', which this application does not pin" | The tenant's signing key rotated (weekly on sandbox and staging) | [connect.md](connect.md#refresh-the-keys) |
 | "pin every live key with its id" | A single key was pinned without its key id | [connect.md](connect.md#the-keys) |
 | A key starting with `MIIBIjAN` is refused | SPKI format; the SDK takes PKCS#1 (`MIIBCgKCAQEA…`) | [connect.md](connect.md#the-keys) |
