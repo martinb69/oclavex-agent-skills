@@ -1,6 +1,6 @@
 ---
 name: oclavex-portal-setup
-description: Guides a software vendor's operator, click by click, through the Oclavex Provision Portal to set up what they sell - products, features, plans, offers, entitlements, activation codes, trials, tries, add-ons, metering quotas, YubiKey and offline rules, rating campaigns and feedback - and explains the portal's refusals ("still Draft", "Maximum number of offers reached", activation security level). Use when someone works in the Oclavex portal, asks where a setting is, or a license or activation code doesn't exist yet. For code in an app, use oclavex-app-integration.
+description: Guides a software vendor's operator, click by click, through the Oclavex Provision Portal to set up what they sell - products, features, plans, offers, entitlements, activation codes, trials, tries, add-ons, metering quotas, YubiKey and offline rules, rating campaigns and feedback - and explains the portal's refusals ("still Draft", "Your plan allows N offers", activation security level). Use when someone works in the Oclavex portal, asks where a setting is, or a license or activation code doesn't exist yet. For code in an app, use oclavex-app-integration.
 license: MIT
 ---
 

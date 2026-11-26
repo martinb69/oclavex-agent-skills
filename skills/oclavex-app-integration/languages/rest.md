@@ -71,6 +71,8 @@ After a change, activate again to get the new values. A renewal keeps the values
 | Preview (doesn't count) | `POST usage/metrics/{metric}/preview-consume` with `{ "amount": <n> }` |
 | Usage status (used, limit, tier, reset) | `GET usage/sessions/{sessionId}/metrics/{metric}/consumption` |
 
+- `{sessionId}` is the license token's **`jti`** claim: the activation answer has no `sessionId` key and the token has
+  no `sid` claim.
 - The idempotency key is the **`Idempotency-Key` header**. Generate one per usage (a GUID), keep it when the answer
   didn't arrive, and send the same key on the retry, so the usage counts once.
 - A metric the entitlement does not track answers `404` with the code `license.metric_not_tracked`, on the status read
