@@ -41,12 +41,14 @@ Policy **None** on an **Over usage** tier also refuses, as Deny does; choose Den
 
 ## Add-ons and promotions
 
-1. **Create the add-on** under Catalog → Add-ons, and add each feature with an **Operation**: Replace, **Add**,
+1. **Create the add-on** under Catalog → Add-ons. Pick its **suite**: each add-on belongs to one suite. Add each feature with an **Operation**: Replace, **Add**,
    Multiply or Tiered. For "+500 images", use **Add 500**; check the result on the add-on's **Effective values** tab.
 2. **Publish it** from its row menu. Only a published add-on can be granted, and a published add-on can't be
    edited.
-3. **Grant it** on the entitlement: **Plan** tab → **Add-ons**, at the bottom below Custom override.
-   The **Grow → Add-on grants** page only lists grants. Set **Starts** and **Expires**; times are stored as 00:00.
+3. **Grant it**, either way: **Grow → Add-on grants → New add-on grant** (choose the **Entitlement**, the **Add-on**,
+   **Starts** and **Expires**), or on the entitlement: **Plan** tab → **Add-ons**, at the bottom below Custom override. Set
+   **Starts** and **Expires**; times are stored as 00:00. To take a grant back, use **Remove add-on** on the
+   entitlement's **Plan** tab → **Add-ons**; the grants page lists grants and doesn't remove them.
 4. **Align the dates with the quota period.** Start and end a grant on period boundaries (for a monthly quota: 1
    November to 1 December). How a grant counts in a partly covered month is not documented yet, so don't promise a
    customer anything for a grant that starts mid-month.

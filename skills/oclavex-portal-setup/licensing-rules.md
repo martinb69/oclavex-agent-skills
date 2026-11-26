@@ -9,8 +9,13 @@ who may activate. Match it to the flow the app uses; ask the developer which one
 |---|---|---|
 | Code only, nobody signs in | **Anonymous** | **Anyone with the code** under "Who can redeem the code" |
 | Customer confirms an email address first | **Identity Verification (email)** (API name `IdentityVerification`) | for that level |
-| Customer signs in (browser, own login screen, user token) | **Identify (log in)**, the default (API name `IdentityProvider`) | assigned to the user, or none when the user has exactly one entitlement |
+| Customer signs in (browser, own login screen, user token) | **Identify (log in)** (API name `IdentityProvider`) | assigned to the user, or none when the user has exactly one entitlement |
 | A service with no user (client ID and secret) | as the entitlement requires | the code the service sends |
+
+**The default follows the tenant's sign-up setting.** A new offer or order starts at **Identity Verification (email)**
+while customer sign-up is closed, and at **Identify (log in)** once it is open. Read the field on the offer's Rules
+tab (and on the **Connect your app** page, which says which applies), and set **Anonymous** for an app that activates
+with a code alone.
 
 A mismatch shows in the app as `401 license.authentication_required` with `Requires` `sign_in` or
 `verified_email`. A code sent together with "use the signed-in user's license" is refused with

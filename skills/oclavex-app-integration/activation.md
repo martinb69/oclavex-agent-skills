@@ -40,8 +40,10 @@ What the file does, and what to keep:
   `Unverifiable` means the SDK can't tell how fresh the license is (a missing time stamp, damaged metadata): treat
   it like `StaleLockout`, ask the user to go online once, and call `AccessLicenseAsync()` again.
   A refused offline start has a code: [Offline start and the lease](#offline-start-and-the-lease).
-- `UseFeature(license, code)` gates a feature: false when the license doesn't grant it. For a feature with a
-  metric, it also counts one use ([metering.md](metering.md)).
+- Gate a **switch** feature (on or off, no metric) with `license.FeatureValidation.IsValidFeature(code)`.
+  `UseFeature(license, code)` is for a feature with a metric: it returns false when the license doesn't grant the
+  feature, and counts one use ([metering.md](metering.md)). On a switch feature it logs the Warning "Usage of feature
+  … is not metered" once per run, because there is no metric to count.
 - `Reason(result.Exception, result.ErrorMessage)` gives the server's own explanation of a failure. Show it to the
   user; branch on `result.ErrorCodeName` and `result.Requires`, not on the text.
 - `DisposeAsync()` ends the session and sends the usage it still holds. Dispose on exit.
@@ -78,7 +80,9 @@ When the network is gone, `AccessLicenseAsync()` serves the stored license, or f
 ## Release the seat
 
 `ReleaseSessionAsync()` on the license session gives the seat back. It sends the usage the session still holds
-first, so no `FlushAsync()` is needed before it. The copied licensing classes keep their session private and have
+first, so no `FlushAsync()` is needed before it. That upload is best effort and limited to a few seconds: if it fails, the SDK logs a Warning, still gives the seat back, and the
+records go up with the license's next session. Release first, then dispose.
+The copied licensing classes keep their session private and have
 no release method, so add one that calls it: on `_client.Session` in `PlanLicensing.cs`, on `_session` in
 `ActivationCodeLicensing.cs`. `code/dotnet/YubiKeySample/YubiKeyLicensing.cs` shows the call. Call it:
 

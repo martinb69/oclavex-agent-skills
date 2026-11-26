@@ -17,9 +17,10 @@ started" checklist leaves several of them out.
    published while its product is Draft.
 6. **Offer.** Catalog → **Offers** → **New offer**, for the product; the product's own page lists its offers but
    has no button to make one. Apply the plan. On its **Rules** tab, set the **Activation
-   security level** the app's flow needs: the default **Identify (log in)** refuses an app that activates with a
-   code alone; such an app needs **Anonymous** ([licensing-rules.md](licensing-rules.md)). Then publish the offer
-   from its row menu.
+   security level** the app's flow needs. A new offer has no fixed default: it starts at **Identity
+   Verification (email)** while customer sign-up is closed, and at **Identify (log in)** once sign-up is open. Read the
+   field. Neither level lets an app activate with a code alone; such an app needs **Anonymous**
+   ([licensing-rules.md](licensing-rules.md)). Then publish the offer from its row menu.
 7. **Order and entitlement.** From the offer, **New order**. The entitlement takes the offer's name, so two
    entitlements can share a name: tell them apart by **Order ID** and the **Plan** tab. Check **Max Activations**
    (seats). "License Type: Floating" with no subscription and no end date gives a perpetual license (`"lic":
