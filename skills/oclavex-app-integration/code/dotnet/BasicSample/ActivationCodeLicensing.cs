@@ -14,7 +14,7 @@ public sealed class ActivationCodeLicensing : IAsyncDisposable
 
     // signingKeys maps each key id to its public key. licenseFolder is where the license is kept on disk: leave it out to
     // keep it in the user's own app data (%AppData%\<app>\License on Windows, ~/.config/<app>/License elsewhere).
-    // deviceName is the name your user recognises for this device; leave it out to send none.
+    // deviceName is the name your user recognises for this device; leave it out, or blank, to send none.
     public ActivationCodeLicensing(string tenantUrl, string activationCode, IReadOnlyDictionary<string, string> signingKeys,
         string? licenseFolder = null, string? deviceName = null)
     {
@@ -38,7 +38,7 @@ public sealed class ActivationCodeLicensing : IAsyncDisposable
         // The device's name shows next to its seat on Oclavex's Devices pages. Without one of these two calls the SDK
         // sends Environment.MachineName, which is personal data. Choose: the name your user recognises (for example
         // "Nora's laptop"), or none, which shows as "Unnamed device".
-        if (deviceName != null)
+        if (!string.IsNullOrWhiteSpace(deviceName))
             builder.UseDeviceName(deviceName);
         else
             builder.UseNoDeviceName();

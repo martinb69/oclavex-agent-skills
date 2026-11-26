@@ -99,6 +99,8 @@ The result is an `IResult<bool>`:
 | `IsSuccess` and `Value` false | This process never used the license, so nothing was sent and the seat may still be held | Nothing about the seat (a failed activation ends up here) |
 | not `IsSuccess` | The seat is still held, for example the server was unreachable, or `sdk.release_not_possible_here` | The reason, and where to free it: **Activations → Release seat…** |
 
+This is for the `ActivationCodeLicensing.cs` copy, which has `Reason`; the other copies have their own error text.
+
 ```csharp
 var released = await licensing.ReleaseAsync();
 if (released is { IsSuccess: true, Value: true })
