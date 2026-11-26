@@ -50,9 +50,15 @@ newer sample file can add one.
 Never add `Revenusion.Oclavex.Client.Admin` to the app the vendor ships: it changes the vendor's account and
 needs an admin credential. It belongs in a back-office tool.
 
-The packages are on nuget.org as a beta, which NuGet lists as a pre-release: `dotnet add package <id> --prerelease`.
-To work against an SDK build that is not released, the user either references the SDK projects from a checkout
-of the SDK repository, or packs a local feed at version `0.0.0-local`; the SDK's README ("Installation") has both.
+The packages are not on nuget.org yet: the SDK has no release. Until the first one, the user either references the
+SDK projects from a checkout of the SDK repository, or packs a local feed at version `0.0.0-local`; the SDK's README
+("Installation") has both. Once a release is on nuget.org, a beta is a pre-release to NuGet:
+`dotnet add package <id> --prerelease`.
+
+**A local feed and the global NuGet cache.** NuGet keeps every version it has restored in its global cache, so a stale
+`0.0.0-local` from an earlier build beats a fresh pack, and the app then fails at activation (400 `validation.failed`
+on the fingerprint). After you pack, do one of these: set `NUGET_PACKAGES` to a folder inside the app, run
+`dotnet nuget locals all --clear`, or pack under a new version each time (`0.0.0-local.2`).
 
 ## Namespaces
 
@@ -82,6 +88,11 @@ during development and in an environment variable or the host's secret store in 
 ## Logging
 
 Pass the app's logger factory to the builder, at Warning and above:
+
+Add `Microsoft.Extensions.Logging.Console` at the major version of the app's target framework: `--version 8.*` on
+`net8.0`, `9.*` on `net9.0`, `10.*` on `net10.0`. A bare `dotnet add package` takes the newest major, and a .NET 8 app
+that gets 11.0.0 restores with NuGet warnings. The SDK itself references `Microsoft.Extensions.Logging.Abstractions`
+10.0.8 on `net10.0` and 8.0.2 on `netstandard2.0`.
 
 ```csharp
 using var loggerFactory = LoggerFactory.Create(logging => logging

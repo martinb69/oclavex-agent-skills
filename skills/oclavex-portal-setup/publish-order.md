@@ -23,8 +23,10 @@ started" checklist leaves several of them out.
    ([licensing-rules.md](licensing-rules.md)). Then publish the offer from its row menu.
 7. **Order and entitlement.** From the offer, **New order**. The entitlement takes the offer's name, so two
    entitlements can share a name: tell them apart by **Order ID** and the **Plan** tab. Check **Max Activations**
-   (seats). "License Type: Floating" with no subscription and no end date gives a perpetual license (`"lic":
-   "perpetual"` in the token); there is no separate "Perpetual" switch.
+   (seats) and **Term** on the order's Overview. **Term** reads **Perpetual** when the order has no subscription, no
+   trial and no end date, and the license is then perpetual (`"lic": "perpetual"` in the token); there is no separate
+   "Perpetual" switch. **Seat sharing** (Floating or Node-locked) says how seats are shared, not how long the license
+   runs.
 8. **Activation code.** The entitlement's row menu → **Create activation code…**. No code is created with the
    entitlement. For an app that activates without sign-in, open the **New activation code** dialog's
    **Who can redeem the code** and choose **Anyone with the code**; it is greyed out while the entitlement's
