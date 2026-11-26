@@ -50,8 +50,10 @@ reach the license server. Check the connection and try again.", never a stack tr
    activate again: a token past its `lease_exp` (`license.session_token_rejected`), an older token
    (`license.token_superseded`, the license was renewed on another device) or another device's fingerprint
    (`license.device_mismatch`).
-5. **Release:** `POST activations/release` (session) gives the seat back: `204` on success. Call it after every test
-   run.
+5. **Release:** `POST activations/release` (session) gives the seat back: `204` on success. Call it at the end of every
+   test run that activated, and say the seat is free only on the `204`: any other answer means the seat is still held
+   (offer the operator's **Activations → Release seat…**). Don't print "Seat released." after a failed or offline
+   activation.
 
 ## Plans
 

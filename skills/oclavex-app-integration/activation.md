@@ -82,12 +82,34 @@ When the network is gone, `AccessLicenseAsync()` serves the stored license, or f
 `ReleaseSessionAsync()` on the license session gives the seat back. It sends the usage the session still holds
 first, so no `FlushAsync()` is needed before it. That upload is best effort and limited to a few seconds: if it fails, the SDK logs a Warning, still gives the seat back, and the
 records go up with the license's next session. Release first, then dispose.
-The copied licensing classes keep their session private and have
-no release method, so add one that calls it: on `_client.Session` in `PlanLicensing.cs`, on `_session` in
-`ActivationCodeLicensing.cs`. `code/dotnet/YubiKeySample/YubiKeyLicensing.cs` shows the call. Call it:
+`ActivationCodeLicensing.cs` has `ReleaseAsync()`. The other copied files keep their session private and have no
+release method, so add one that calls `ReleaseSessionAsync()` on the session (`_client.Session` in `PlanLicensing.cs`).
+`code/dotnet/YubiKeySample/YubiKeyLicensing.cs` shows the call with its result checked. Call it:
 
-- after every test run the skill makes, and in CI in a step that always runs;
+- at the end of every test run the skill makes, in the same process that activated: a separate process that never used
+  the license releases nothing;
 - when the customer moves the license to another device ("deactivate" in the app's menu).
+
+Call it only when the activation succeeded, and **check what it answers** before telling the user the seat is free.
+The result is an `IResult<bool>`:
+
+| The result | Means | The app says |
+|---|---|---|
+| `IsSuccess` and `Value` true | The server released the seat | "Seat released." |
+| `IsSuccess` and `Value` false | This process never used the license, so nothing was sent and the seat may still be held | Nothing about the seat (a failed activation ends up here) |
+| not `IsSuccess` | The seat is still held, for example the server was unreachable, or `sdk.release_not_possible_here` | The reason, and where to free it: **Activations → Release seat…** |
+
+```csharp
+var released = await licensing.ReleaseAsync();
+if (released is { IsSuccess: true, Value: true })
+    Console.WriteLine("Seat released.");
+else if (!released.IsSuccess)
+    Console.WriteLine($"The seat is still held: {ActivationCodeLicensing.Reason(released.Exception, released.ErrorMessage)}. " +
+                      "Free it in the portal under Activations, Release seat.");
+```
+
+Put the release at the end of a successful run, not in a `finally` that also runs after a failed activation, and don't
+invent a setting to decide when to release.
 
 If the seat holder is gone (a test machine, a deleted VM), the operator frees it in the portal under
 **Activations**; that's the `oclavex-portal-setup` skill. Two clients on one PC (a REST script and the SDK) are two
