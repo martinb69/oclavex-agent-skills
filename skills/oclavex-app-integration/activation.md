@@ -72,10 +72,10 @@ devices, because their fingerprints differ.
 ## Evaluation tenants
 
 On an Evaluation tenant every license lasts 7 days and renews on activation, so a "perpetual" license shows an end
-date a week out. That's expected; production tenants don't do it. `license.LicenseValidation.NonProduction()` reads
-the token's `environment` and `notice` claims and returns null when there are none: show its notice when it isn't
-null. It doesn't detect an Evaluation tenant. For that, `license.LicenseValidation.Property("evaluation")` returns
-`"true"` on an evaluation license.
+date a week out. That's expected; production tenants don't do it. `license.LicenseValidation.NonProduction()` returns a
+marking for a Sandbox or Staging license (the token's `environment` and `notice` claims) and for an evaluation license
+(the `evaluation` claim, read as environment `Evaluation` with a default notice). It returns null on a production license:
+show its notice when it isn't null.
 
 ## Logging
 
