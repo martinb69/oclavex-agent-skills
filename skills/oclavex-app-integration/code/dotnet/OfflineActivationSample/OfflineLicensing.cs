@@ -120,7 +120,7 @@ public sealed class OfflineLicensing : IAsyncDisposable
     // instead of counting records.
     public async Task<int> CountedExportsAsync()
     {
-        await Client.FlushAsync();
+        await Client.FlushAsync(); // moves what the app has counted in memory into the log, so the reading is current
         decimal total = 0;
         foreach (var record in Usage.GetTransactions())
         {
@@ -151,15 +151,15 @@ public sealed class OfflineLicensing : IAsyncDisposable
         }
     }
 
-    // Step 3, on the device: writes the counted usage and the license into one zip file. The seller reads it, adds the
+    // Step 3, on the device: writes the counted usage and the license into one zip file. The seller reads the file, adds the
     // usage to your account and returns a receipt with a fresh lease. Returns how many exports are in the file.
     public async Task<int> ExportUsageAsync(string path)
     {
-        var exports = await CountedExportsAsync();
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        var exporter = new LicenseZipFileExporter(path, _store, Usage);
+        var exporter = new LicenseZipFileExporter(path, _store, Client);
         await exporter.ExportAsync();
-        return exports;
+        // The exporter has moved the usage still buffered in memory into the log; the export leaves the log as it is.
+        return await CountedExportsAsync();
     }
 
     // Step 4, on the device: checks the receipt's signature, installs the refreshed license with its new lease, and

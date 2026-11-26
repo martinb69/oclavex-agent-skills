@@ -8,7 +8,7 @@ who may activate. Match it to the flow the app uses; ask the developer which one
 | App's flow | Security level | Activation code |
 |---|---|---|
 | Code only, nobody signs in | **Anonymous** | **Anyone with the code** under "Who can redeem the code" |
-| Customer confirms an email address first | the email-verification level (API name `IdentityVerification`) | for that level |
+| Customer confirms an email address first | **Identity Verification (email)** (API name `IdentityVerification`) | for that level |
 | Customer signs in (browser, own login screen, user token) | **Identify (log in)**, the default (API name `IdentityProvider`) | assigned to the user, or none when the user has exactly one entitlement |
 | A service with no user (client ID and secret) | as the entitlement requires | the code the service sends |
 
@@ -58,7 +58,7 @@ key's, so the same YubiKey on another PC uses the same seat.
 
 ## Offline activation
 
-For a device that never goes online, the entitlement must allow offline activation (**Allow Offline Activation**).
+For a device that never goes online, the entitlement must allow offline activation (the switch **Allow offline activation**).
 The device writes a request file; the operator uploads it on **Licensing → Offline activation** and gives the
 signed response file back to the customer. Usage reported by file comes back the same way, as a usage file the
 operator ingests and a receipt that renews the lease. If the page's labels differ from this, follow the page and

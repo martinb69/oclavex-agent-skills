@@ -11,10 +11,16 @@ The license travels as files. Only the vendor's side reaches Oclavex.
 The entitlement must allow offline activation; that's a portal setting (the `oclavex-portal-setup` skill). The
 code must be one for **Anyone with the code** (security level Anonymous): a device that never goes online can't sign anyone in.
 
-**The response takes a seat.** When the operator issues the response file, Oclavex counts the device as an active
-session (Licensing → Activations shows it, with its lease) until the lease ends. The device can't give the seat
-back over the network, so after a test run, or when a device is retired, tell the user to free it: **Release seat…**
-on that row of the Activations page.
+## The response takes a seat
+
+When the operator issues the response file, Oclavex counts the device as an active session: **Licensing →
+Activations** shows it, with the lease in the **Lease expires** column (hidden until
+turned on) when the response has one, and the seat is held until the lease ends. A response without a lease shows no
+lease time on that row, and the seat is held until someone releases it.
+
+A device activated from a file can't give the seat back over the network: `ReleaseSessionAsync()` fails with
+`sdk.release_not_possible_here` and the seat stays held. After a test run, or when a device is retired, the vendor
+frees the seat: **Release seat…** on that row of the Activations page. Tell the user to ask for that.
 
 ## .NET
 
@@ -38,8 +44,8 @@ installed license there, encrypted.
   device reports by the same file trip: usage file out, receipt back.
 - Counted uses are kept in a file on the device and survive a restart. Usage counted after the usage file was
   written stays, and goes out with the next report.
-- On an Evaluation, sandbox or staging tenant licenses are time-limited, so an offline license there shows a lease
-  even when the vendor set none.
+- Only on an Evaluation or sandbox tenant are licenses time-limited, so an offline license there shows a lease even
+  when the vendor set none. On a live tenant, a response without a lease shows none.
 
 ## C and C++
 

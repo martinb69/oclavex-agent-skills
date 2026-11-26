@@ -22,6 +22,10 @@ What the file does, and what to keep:
 - `UseActivationCode(StaticActivationCodeProvider.Create(code))` supplies the code.
 - `UseNodeId(DeviceNodeId.Create())` ties the seat to this device. Activating again from the same device reuses its
   seat.
+- The device name: unless the code calls `UseDeviceName(name)` or `UseNoDeviceName()`, the SDK sends
+  `Environment.MachineName` as the device's name, and the customer sees it on their Devices page. A computer's name is
+  personal data. The sample sends none by default; pass `deviceName` to `ActivationCodeLicensing` for a name the
+  customer recognises, such as "Nora's laptop".
 - `AnonymousAuthentication`: the app ships with no secret. It is in `Revenusion.Oclavex.HttpConnector`, so it works
   on every target framework.
 - `UseLicenseStoreBuilder(...)` keeps the license on disk, in the user's app data (`%AppData%\<app>\License` on
@@ -32,6 +36,9 @@ What the file does, and what to keep:
   on its own. Call it at start-up and whenever the app needs the license. Offline, it serves the stored license while
   `license.LicenseValidation.LeaseStatus` is `Fresh` or `Stale`; at `StaleLockout` the lease has ended and the
   device has to go online once. A license with no lease time serves offline for as long as it is valid.
+  `Unverifiable` means the SDK can't tell how fresh the license is (a missing time stamp, damaged metadata): treat
+  it like `StaleLockout`, ask the user to go online once, and call `AccessLicenseAsync()` again.
+  A refused offline start has a code: [Offline start and the lease](#offline-start-and-the-lease).
 - `UseFeature(license, code)` gates a feature: false when the license doesn't grant it. For a feature with a
   metric, it also counts one use ([metering.md](metering.md)).
 - `Reason(result.Exception, result.ErrorMessage)` gives the server's own explanation of a failure. Show it to the
@@ -47,6 +54,18 @@ on them.
 The customer types the code once. Keep it in the user's own app data (for example under
 `Environment.SpecialFolder.ApplicationData`), never in the app's install folder or the repository. On the next start
 the app activates with it again and gets the same seat.
+
+## Offline start and the lease
+
+When the network is gone, `AccessLicenseAsync()` serves the stored license, or fails with a code to branch on
+(`result.ErrorCodeName`, `SdkErrorCodes` in the SDK):
+
+| `ErrorCodeName` | Means | The app shows |
+|---|---|---|
+| `sdk.offline_lease_expired`, `result.Requires` = `online_check_in` | The lease ended before the license could check in | "Connect to the internet once to keep using this license." Offline start works again after the next check-in |
+| `sdk.stored_license_inactive` | The stored license has ended, isn't valid yet, doesn't cover this version or isn't signed by a pinned key, and the server couldn't be asked for a new one | The server's reason when online; otherwise "Connect to the internet to check your license" |
+| `sdk.stored_license_for_another_device` | The stored license was issued for another device (for example a copied license folder), so it isn't served here | "This license belongs to another device." The user goes online to get one for this device |
+| `sdk.release_not_possible_here` | See [offline.md](offline.md#the-response-takes-a-seat) | Tell the user to ask the vendor to free the seat |
 
 ## Lease and refresh
 

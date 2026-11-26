@@ -73,6 +73,10 @@ part it names.
 | `operation.pending` (409) | Waiting for the emailed confirmation link | [sign-in.md](sign-in.md#activation-email) |
 | `license.no_permission` (403) on ratings | The vendor's plan has no user ratings | [feedback.md](feedback.md) |
 | `hardware_key.*`, `license.hardware_keys_not_licensed` | YubiKey refusals | [hardware-keys.md](hardware-keys.md) |
+| `sdk.offline_lease_expired`, `Requires` = `online_check_in` | The device was offline past its lease. The license works again after one check-in | [activation.md](activation.md#offline-start-and-the-lease) |
+| `sdk.stored_license_inactive` | The license on the device has ended, isn't valid yet, doesn't cover this version or isn't signed by a pinned key, and the server couldn't be asked for a new one | [activation.md](activation.md#offline-start-and-the-lease) |
+| `sdk.stored_license_for_another_device` | The stored license was issued for another device (a copied license folder). It isn't served here | [activation.md](activation.md#offline-start-and-the-lease) |
+| `sdk.release_not_possible_here` | A device activated from a file can't release over the network, so its seat stays held. The vendor frees it under Activations | [offline.md](offline.md#the-response-takes-a-seat) |
 | A license that ends after 7 days | An Evaluation tenant; licenses renew on activation | [activation.md](activation.md#evaluation-tenants) |
 
 When the error isn't in the table, show the user the server's own explanation (the problem's `detail`) and the

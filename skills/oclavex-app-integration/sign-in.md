@@ -8,11 +8,11 @@ returns a configured `LicenseClientBuilder`; build the session from it and call 
 |---|---|---|---|
 | The customer has a code; nobody signs in | activation code | `ActivationCodeLicensing.cs` | Anonymous, code for Anyone with the code |
 | Visitors try the app with no code and no account | anonymous try | `AnonymousTryLicensing.cs` | an offer with a try code |
-| The customer confirms an email address first | activation email | `ActivationEmailLicensing.cs` | email-verification level |
+| The customer confirms an email address first | activation email | `ActivationEmailLicensing.cs` | Identity Verification (email) |
 | The customer types a code; sign in through the browser only if the license needs an account | browser sign-in | `BrowserSignInLicensing.cs` | Identify (log in), public client |
 | The customer signs in through the browser first, then the code activates on their account | browser sign-in first | `BrowserSignInLicensing.cs` with `signInFirst: true` | Identify (log in), public client |
-| The app has its own login screen | sign-in callback | `SignInLicensing.cs` | Identify (log in) |
-| The app already holds the user's access token | user token | `UserTokenLicensing.cs` | Identify (log in) |
+| The app has its own login screen, the customer types a code, and the login appears only if the license needs an account | sign-in callback | `SignInLicensing.cs` (takes an activation code) | Identify (log in) |
+| The app has its own login screen (or already holds the user's access token), and the license is assigned to the user, with no code | user token | `UserTokenLicensing.cs` with no code; the token step is under [User token](#user-token) | Identify (log in) |
 | A service or server with no user | machine | `MachineLicensing.cs` | as the entitlement requires |
 
 Every flow starts from the same builder: `UsePublicKeys`, `UseNodeId` (this device) and `UseOclavexHttpClient`
@@ -73,6 +73,10 @@ The app passes an `IAuthenticationProvider` that returns the user's token. With 
 license assigned to the signed-in user (`UseInteractiveUserActivation()`); that works when the user has exactly one
 entitlement. **A code sent together with interactive activation is refused with `403 license.forbidden_by_policy`**:
 send one or the other.
+
+**The token step.** The `IAuthenticationProvider` returns a token the app already holds. From the app's own login
+screen, get it with the password grant described under [Sign-in callback](#sign-in-callback), then return it from
+the provider.
 
 ## Machine
 

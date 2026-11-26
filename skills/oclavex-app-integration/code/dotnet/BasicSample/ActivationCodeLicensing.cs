@@ -14,13 +14,14 @@ public sealed class ActivationCodeLicensing : IAsyncDisposable
 
     // signingKeys maps each key id to its public key. licenseFolder is where the license is kept on disk: leave it out to
     // keep it in the user's own app data (%AppData%\<app>\License on Windows, ~/.config/<app>/License elsewhere).
+    // deviceName is the name your user recognises for this device; leave it out to send none.
     public ActivationCodeLicensing(string tenantUrl, string activationCode, IReadOnlyDictionary<string, string> signingKeys,
-        string? licenseFolder = null)
+        string? licenseFolder = null, string? deviceName = null)
     {
         // The license is checked against your Oclavex account's public keys, so a license Oclavex did not sign is
         // refused. Here the keys come from the settings BasicSample.ProvisionSetup saved. Your own app builds them into
         // its code and passes them all with UsePublicKeys.
-        _session = new LicenseClientBuilder()
+        var builder = new LicenseClientBuilder()
             .UsePublicKeys(signingKeys)
             .UseActivationCode(StaticActivationCodeProvider.Create(activationCode))
             .UseNodeId(DeviceNodeId.Create())
@@ -32,8 +33,17 @@ public sealed class ActivationCodeLicensing : IAsyncDisposable
                 if (licenseFolder != null)
                     store.UseLicenseFolderLocation(LicenseFileStore.LicenseFolderLocation.UserDefined, licenseFolder);
             })
-            .UseTransactionProcessorBuilder()
-            .BuildSession();
+            .UseTransactionProcessorBuilder();
+
+        // The device's name shows next to its seat on Oclavex's Devices pages. Without one of these two calls the SDK
+        // sends Environment.MachineName, which is personal data. Choose: the name your user recognises (for example
+        // "Nora's laptop"), or none, which shows as "Unnamed device".
+        if (deviceName != null)
+            builder.UseDeviceName(deviceName);
+        else
+            builder.UseNoDeviceName();
+
+        _session = builder.BuildSession();
     }
 
     // The license: activated the first time, then kept on disk, validated again on every call and renewed before its
@@ -63,7 +73,7 @@ public sealed class ActivationCodeLicensing : IAsyncDisposable
 
     // Frees the device's seat on the server and removes the stored license, for example when the user moves the license
     // to another computer. The next ActivateAsync then activates online again.
-    public Task<IResult> ReleaseAsync() => _session.ReleaseSessionAsync();
+    public Task<IResult<bool>> ReleaseAsync() => _session.ReleaseSessionAsync();
 
     // Stops the session's background work and sends the usage it still holds. The seat stays held and the license stays
     // on disk, so the next start is licensed from that copy, offline too. Call ReleaseAsync first to free the seat.
