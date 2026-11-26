@@ -87,8 +87,9 @@ public sealed class PlanLicensing : ILicensing
         return Answer(await _client.Session.Plans.RequestPlanChangeAsync(planName, cancellationToken));
     }
 
-    // The demo shows a refusal or an unreachable server from the exception, as it does for the license: the server's
-    // own explanation is on it.
+    // The plan calls ask Oclavex, so they need the network. A refusal or an unreachable server comes back as the exception:
+    // the server's own explanation is on a refusal, and offline it is an HttpRequestException. Catch both where your app shows
+    // the plan, and say that Oclavex can't be reached; the license's features still follow the stored license.
     private static T Answer<T>(IResult<T> result)
     {
         if (result is { IsSuccess: true, Value: { } value })

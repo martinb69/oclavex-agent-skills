@@ -58,6 +58,12 @@ and exchanges them at the tenant's token endpoint with the password grant:
   around it as well as around the activation, and show a plain message such as "Can't reach the license server.
   Check the connection and try again.", never a stack trace.
 
+**Offline start.** The license store is keyed on the activation code, the device and the app info, not on a user
+token. An app that logs the user in first and builds the session afterwards can't start offline: the login fails
+before the stored license is read. Build the session first, let the SDK call `signIn` only when the server asks for a
+user, and a stored license starts the app with no network and no login. The first activation still needs the
+network and the login. Don't log in before `AccessLicenseAsync()`.
+
 ## Browser sign-in
 
 `UseBrowserSignIn(clientId)` opens the system browser on the tenant's sign-in page and activates once the user is

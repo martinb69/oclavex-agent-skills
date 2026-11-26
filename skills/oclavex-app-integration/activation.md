@@ -32,6 +32,7 @@ What the file does, and what to keep:
   Windows, `~/.config/<app>/License` elsewhere). The next start is licensed from that copy without waiting on the
   network, offline too, until the license's lease ends. Keep it: without a store the license lives in memory only,
   and an app started offline or while the tenant is down is refused.
+  A sign-in app starts offline too only when the SDK, not the app, asks for the login ([sign-in.md](sign-in.md#sign-in-callback)).
 - `AccessLicenseAsync()` activates on the first call, then validates the license on every call and renews its lease
   on its own. Call it at start-up and whenever the app needs the license. Offline, it serves the stored license while
   `license.LicenseValidation.LeaseStatus` is `Fresh` or `Stale`; at `StaleLockout` the lease has ended and the

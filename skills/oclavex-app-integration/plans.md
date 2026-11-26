@@ -15,6 +15,13 @@ secret.
 | List its requests | `Session.Plans.ListPlanChangeRequestsAsync()` | the entitlement's requests |
 | Use the new plan's values | `Session.RefreshLicenseAsync()`, then `AccessLicenseAsync()` | the refreshed license |
 
+## Offline
+
+The three plan calls ask Oclavex, so they need the network. The license's feature values don't: gate on the stored
+license as usual ([activation.md](activation.md)). Offline, `PlanLicensing` throws the connection error
+(`HttpRequestException`) from each plan call, and a call that isn't caught ends the app. Catch it where the app shows
+the plan, and show a plain message such as "Can't reach Oclavex. Your features still work." instead of the plan name.
+
 ## The trial
 
 A trial belongs to an entitlement the customer has: for example 14 days of Pro from the **first activation**, then

@@ -35,7 +35,9 @@ reach the license server. Check the connection and try again.", never a stack tr
 2. **Verify the token** before using it. It is an RS256 JWT. Its signing key is named by the header's **`kid`**, the same id
    as the payload's `key_id` claim (a token issued before the header carried it has only the claim). Look that id up in the pinned keys (base64 PKCS#1 `RSAPublicKey`);
    refuse the token if the id isn't pinned or the signature fails. Check `nbf` and `exp`, and `lease_exp` when
-   present. Claims the app reads: `lic` (license model, for example `perpetual` or `trial`), `features`,
+   present. A license with no end (a perpetual one, the default order) carries `exp` and `lease_exp` 253402300799,
+   which is 9999-12-31T23:59:59Z. Read it as "no end date", and never format it with a platform time function:
+   Python's `time.gmtime` raises `OSError` on it on Windows. Claims the app reads: `lic` (license model, for example `perpetual` or `trial`), `features`,
    `usage_limits`, `products`, `trial_exp`, `max_ver`, `environment`, `notice`.
    - **`features` is a string**, not an array: JSON text that holds an array of `{"code", "val", "enable"}`
      objects, for example `"[{\"code\":\"export\",\"val\":\"true\",\"enable\":true}]"`. Parse the string first. A

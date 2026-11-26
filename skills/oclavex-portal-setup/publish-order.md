@@ -10,7 +10,7 @@ started" checklist leaves several of them out.
    for what customers pay for. **Preview** ("early access") is in license tokens too, but its definition may still
    change.
 3. **Plan set and plans.** On the product's **Plans** tab, create a plan set, then its plans, and set each feature's
-   value per plan. Every plan should name every feature: a plan leaves a feature it doesn't name as it was.
+   value per plan. Every plan should name every feature. A feature cell marked "from product" isn't set on this plan, so the license gets the product's value. Choose **Not included** to leave the feature out of the plan.
 4. **Publish the plan set revision.** The revision's **⋮ → Lifecycle → Set Published**. Saving a plan doesn't
    publish it. A product has one published plan set at a time; publishing another archives the old one.
 5. **Publish the product.** The product's row menu → lifecycle → Published (or Preview). An offer can't be

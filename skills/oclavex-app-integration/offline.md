@@ -27,6 +27,10 @@ frees the seat: **Release seat…** on that row of the Activations page. Tell th
 Copy `code/dotnet/OfflineActivationSample/OfflineLicensing.cs`. It needs the packages
 `Revenusion.Oclavex.Client.LicenseConsumer` and `Revenusion.Oclavex.Client.OfflineStore`, and no HTTP package.
 
+**Keep the request file out of the project and the repository.** It carries the activation code, and for an
+Anonymous code the code is the credential. Write it to the user's own app data or a temp folder, and add the file
+name to `.gitignore` if it can land in a project folder.
+
 | Step | Call |
 |---|---|
 | Write the request | `OfflineLicensing.WriteRequestAsync(activationCode, path)` |
