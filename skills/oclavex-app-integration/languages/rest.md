@@ -8,7 +8,7 @@ Hardware keys and the offline file formats have no REST checklist here: they nee
 
 **Send your own `User-Agent`**, such as `Notewise/1.0`, on every call. The tenant's front door refuses some library
 defaults with `403` before the request reaches Oclavex: Python's `urllib` (`Python-urllib/3.x`) is one. The
-refusal is an HTML page, not a problem details body.
+refusal is `text/plain` with the body `error code: 1010`, not a problem details body.
 
 **Catch network failures around every call.** With no network, a refusing proxy or a timeout, the HTTP library
 raises its connection error and no problem details arrive: in Python's `requests` that is
