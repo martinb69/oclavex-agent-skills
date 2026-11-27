@@ -1,10 +1,14 @@
 // basic_example — the application side of licensing in the fewest lines: activate with an
-// activation code, verify the license against the provider's public key, and read what it
+// activation code, verify the license against the provider's public keys, and read what it
 // grants. Activation is anonymous: the application carries no credential, the code is the
 // credential. Mirrors dotnet/samples/BasicSample.
 //
 // Usage:
-//   basic_example <tenant-url> <activation-code> <base64-public-key>
+//   basic_example <tenant-url> <activation-code> <public-key> [<public-key> ...]
+//
+// A public key is the base64 key alone (one key verifies every license) or <key-id>:<base64-key>.
+// The provider rotates its signing keys, and a license names the key that signed it, so a real
+// application pins every key the provider publishes, each under its key id.
 
 #include <oclavex.hpp>
 
@@ -83,22 +87,32 @@ std::string day(std::int64_t epoch_seconds) {
 
 int main(int argc, char** argv) {
     if (argc < 4) {
-        std::cerr << "usage: basic_example <tenant-url> <activation-code> <base64-public-key>\n"
+        std::cerr << "usage: basic_example <tenant-url> <activation-code> <public-key> [<public-key> ...]\n"
                      "  tenant-url       base URL of the tenant, e.g. https://acme.oclavex.com\n"
                      "  activation-code  issued on the entitlement (portal: entitlement -> Activation Codes)\n"
-                     "  public-key       the tenant's license-signing public key, base64\n"
+                     "  public-key       a license-signing public key, base64, or <key-id>:<base64-key>.\n"
+                     "                   Pass every key the provider publishes, each with its key id, so a\n"
+                     "                   key rotation does not lock out the next license\n"
                      "                   (portal: Settings -> License signing keys -> Copy)\n";
         return 2;
     }
 
     const std::string tenant_url = argv[1];
     const std::string activation_code = argv[2];
-    const std::string public_key = argv[3];
 
     try {
         oclavex::config cfg;
-        cfg.public_key(public_key)   // verifies every license's signature
-            .activation_code(activation_code)
+        // Verifies every license's signature. A base64 key never contains ':', so the first ':' splits
+        // a key id from its key.
+        for (int i = 3; i < argc; ++i) {
+            const std::string arg = argv[i];
+            const auto colon = arg.find(':');
+            if (colon == std::string::npos)
+                cfg.public_key(arg);
+            else
+                cfg.public_key(arg.substr(0, colon), arg.substr(colon + 1));
+        }
+        cfg.activation_code(activation_code)
             .server_url(tenant_url)
             .error_callback(on_error);
 
