@@ -1,7 +1,7 @@
 ---
 name: oclavex-app-integration
 description: Adds Oclavex licensing to an app - stores the tenant and pinned signing keys per environment (Production, Sandbox, CI), picks the activation flow (code, try, email, sign-in, user token, service), writes the activation, feature gates, plans and trial, metered usage, ratings and feedback, offline (file) activation and YubiKey code, and runs it once against the sandbox tenant. Use for Oclavex SDK (.NET, C/C++) or REST work in a code project, refreshing signing keys, or an Oclavex error in an app such as 409 license.seat_limit_reached, license.authentication_required, license.try_ended, operation.pending, or "signed by key ... which this application does not pin". For portal setup, use oclavex-portal-setup.
-license: MIT
+license: Apache-2.0
 ---
 
 # Oclavex app integration
