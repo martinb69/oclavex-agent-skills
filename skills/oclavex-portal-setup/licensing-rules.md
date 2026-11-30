@@ -21,7 +21,7 @@ A mismatch shows in the app as `401 license.authentication_required` with `Requi
 `verified_email`. A code sent together with "use the signed-in user's license" is refused with
 `403 license.forbidden_by_policy`, because a code is assigned to no user.
 
-For the browser sign-in flows the developer needs a **public client**: Settings → **API credentials** → New client,
+For the browser sign-in flows the developer needs a **public client**: Settings → **API credentials** → **New API credential**,
 type Public, redirect `http://127.0.0.1/callback`. A service flow needs a **confidential** client with the
 `client_credentials` grant; its secret goes to the service's secret store, never to the developer's chat.
 
