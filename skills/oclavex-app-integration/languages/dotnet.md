@@ -15,8 +15,8 @@ Check the app's `TargetFramework` before you copy anything.
 | `net8.0` (or 9) | In `YubiKeyLicensing.cs`, `X509CertificateLoader.LoadCertificate(bytes)` is .NET 9+: use `new X509Certificate2(bytes)` on .NET 8. |
 | .NET Framework, Unity, other `netstandard2.0` hosts | `<LangVersion>latest</LangVersion>` in the project, because the files use newer C# syntax. A few newer APIs need their older form; see below. |
 
-`AnonymousAuthentication` and `ClientCredentialsAuthentication` (the machine flow,
-[../sign-in.md](../sign-in.md#machine)) are in `Revenusion.Oclavex.HttpConnector`, which every target gets through
+`AnonymousAuthentication`, which every flow without a user uses (the machine flow too,
+[../sign-in.md](../sign-in.md#machine)), is in `Revenusion.Oclavex.HttpConnector`, which every target gets through
 `Revenusion.Oclavex.Client.LicenseConsumer.Connected`. No copied file needs the `AspNetCore` package.
 
 **On .NET Framework**, build after copying and fix each error with the older equivalent. These are the ones in

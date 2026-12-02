@@ -13,7 +13,7 @@ returns a configured `LicenseClientBuilder`; build the session from it and call 
 | The customer signs in through the browser first, then the code activates on their account | browser sign-in first | `BrowserSignInLicensing.cs` with `signInFirst: true` | Identify (log in), public client |
 | The app has its own login screen, the customer types a code, and the login appears only if the license needs an account | sign-in callback | `SignInLicensing.cs` (takes an activation code) | Identify (log in) |
 | The app has its own login screen (or already holds the user's access token), and the license is assigned to the user, with no code | user token | `UserTokenLicensing.cs` with no code; the token step is under [User token](#user-token) | Identify (log in) |
-| A service or server with no user | machine | `MachineLicensing.cs` | as the entitlement requires |
+| A service or server with no user | machine | `MachineLicensing.cs` | Anonymous, code for Anyone with the code |
 
 Every flow starts from the same builder: `UsePublicKeys`, `UseNodeId` (this device) and `UseOclavexHttpClient`
 (the tenant). Only the part that says who is asking differs.
@@ -86,10 +86,11 @@ the provider.
 
 ## Machine
 
-A confidential client with the `client_credentials` grant signs in as the service. **Offer this flow only for
-services and servers the customer runs themselves**, never for an app shipped to end users: a secret inside a
-shipped app is no secret. The secret comes from the service's secret store or an environment variable
-(`OCLAVEX_CLIENT_SECRET`), never from source or a committed file. Activation needs no scope (`scope: ""`).
+A service or server with no user activates with the activation code alone, through `AnonymousAuthentication`.
+Activating is open to any caller, and every call after it carries the license the activation returned, so the
+service needs no API credential, no secret and no client token. Its entitlement must be at the Anonymous level,
+because nobody is there to sign in or confirm an email. Don't add `ClientCredentialsAuthentication` to this flow:
+no call in it needs a client token.
 
 ## Trying a flow first
 

@@ -22,8 +22,8 @@ A mismatch shows in the app as `401 license.authentication_required` with `Requi
 `403 license.forbidden_by_policy`, because a code is assigned to no user.
 
 For the browser sign-in flows the developer needs a **public client**: Settings → **API credentials** → **New API credential**,
-type Public, redirect `http://127.0.0.1/callback`. A service flow needs a **confidential** client with the
-`client_credentials` grant; its secret goes to the service's secret store, never to the developer's chat.
+type Public, redirect `http://127.0.0.1/callback`. A service with no user needs no API credential: it activates
+with the code alone, on an entitlement at the Anonymous level.
 
 ## Trials
 
