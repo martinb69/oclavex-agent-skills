@@ -15,7 +15,9 @@ C++ standard, call the C functions directly. The examples are in `code/cpp/` (`b
 | Offline: import a response or a receipt, write the usage file (`oclavex_export_offline_usage`) | yes; writing request files is not |
 | Plans and plan changes, ratings and feedback, sign-in flows, tries, YubiKey | **no** |
 
-For a part marked no, tell the user it isn't available in C/C++. Don't write REST calls of your own instead.
+For a part marked no, tell the user it isn't available in C/C++. Don't write REST calls of your own instead: those
+calls need the license token, which liboclavex doesn't hand out, and a second activation to get one takes another
+seat or retires the library's token.
 
 ## Settings
 
@@ -70,8 +72,9 @@ endif()
 5. `oclavex_config_set_log_callback(config, OCLAVEX_LOG_WARNING, callback, user_data)`, and
    `oclavex_config_set_error_callback` for failures in background work. Keep callbacks fast and thread-safe.
 6. `oclavex_client_create(config, &client)`; the config can be destroyed afterwards.
-7. `oclavex_access_license(client, timeout_ms, &license)`: `OCLAVEX_E_NOT_LICENSED` is a status, with the reason
-   in `oclavex_last_error_message()`. Destroy each license handle.
+7. `oclavex_access_license(client, timeout_ms, &license)`: `OCLAVEX_E_NOT_LICENSED` and `OCLAVEX_E_NOT_OPERATIONAL`
+   (a stored license that has ended, lost its lease or doesn't cover this build) are statuses, with the reason in
+   `oclavex_last_error_message()`. Destroy each license handle.
 8. Gate with `oclavex_license_is_operational(license)` and `oclavex_license_feature_is_valid(license, code)`;
    values with `oclavex_license_feature_value`, allowances with `oclavex_license_usage_limit`.
 9. Metering: `oclavex_consume` writes the key it sent to `out_consumption->idempotency_key`; after

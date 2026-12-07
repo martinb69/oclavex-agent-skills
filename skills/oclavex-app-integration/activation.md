@@ -24,8 +24,8 @@ What the file does, and what to keep:
   seat.
 - The device name: unless the code calls `UseDeviceName(name)` or `UseNoDeviceName()`, the SDK sends
   `Environment.MachineName` as the device's name, and the customer sees it on their Devices page. A computer's name is
-  personal data. The sample sends none by default; pass `deviceName` to `ActivationCodeLicensing` for a name the
-  customer recognises, such as "Nora's laptop".
+  personal data. `BasicSample/ActivationCodeLicensing.cs` sends none by default; pass `deviceName` to `ActivationCodeLicensing` for a name
+  the customer recognises, such as "Nora's laptop".
 - `AnonymousAuthentication`: the app ships with no secret. It is in `Revenusion.Oclavex.HttpConnector`, so it works
   on every target framework.
 - `UseLicenseStoreBuilder(...)` keeps the license on disk, in the user's app data (`%AppData%\<app>\License` on
@@ -46,11 +46,12 @@ What the file does, and what to keep:
   … is not metered" once per run, because there is no metric to count.
 - `Reason(result.Exception, result.ErrorMessage)` gives the server's own explanation of a failure. Show it to the
   user; branch on `result.ErrorCodeName` and `result.Requires`, not on the text.
-- `DisposeAsync()` ends the session and sends the usage it still holds. Dispose on exit.
+- `DisposeAsync()` stops the SDK's background work and sends the usage it still holds; the seat stays held. Dispose
+  on exit.
 
 Feature values: `license.FeatureValidation.GetLicenseFeature(code)` returns the feature with its `Value` (for
-example a number of seats) and `IsDenied`. Product custom properties marked Public are display metadata: never gate
-on them.
+example a number of seats) and `IsDenied`. Product custom properties marked Public are not signed, so show them but
+don't gate on them.
 
 ### Where the customer's code lives
 
@@ -72,8 +73,9 @@ When the network is gone, `AccessLicenseAsync()` serves the stored license, or f
 
 ## Lease and refresh
 
-- The SDK renews the **lease** before it runs out, but a renewal keeps the values the license was activated with.
-- To get **new values** (after a plan change, an add-on grant or the end of a trial), call
+- The SDK renews the **lease** before it runs out. A renewal also brings a plan change applied since and the end of
+  a trial.
+- To get **new values** at once (after a plan change, an add-on grant or the end of a trial), call
   `Session.RefreshLicenseAsync()` and then `AccessLicenseAsync()` again. `code/dotnet/ConsumerDemo/PlanLicensing.cs`
   shows it as `RefreshAsync`.
 
@@ -81,7 +83,8 @@ When the network is gone, `AccessLicenseAsync()` serves the stored license, or f
 
 `ReleaseSessionAsync()` on the license session gives the seat back. It sends the usage the session still holds
 first, so no `FlushAsync()` is needed before it. That upload is best effort and limited to a few seconds: if it fails, the SDK logs a Warning, still gives the seat back, and the
-records go up with the license's next session. Release first, then dispose.
+records go up with the license's next session when the builder has `UseFileTransactionStore(folder)`; without a
+file store they are lost when the app exits. Release first, then dispose.
 `ActivationCodeLicensing.cs` has `ReleaseAsync()`. The other copied files keep their session private and have no
 release method, so add one that calls `ReleaseSessionAsync()` on the session (`_client.Session` in `PlanLicensing.cs`).
 `code/dotnet/YubiKeySample/YubiKeyLicensing.cs` shows the call with its result checked. Call it:
@@ -119,8 +122,9 @@ devices, because their fingerprints differ.
 
 ## Evaluation tenants
 
-On an Evaluation tenant every license lasts 7 days and renews on activation, so a "perpetual" license shows an end
-date a week out. That's expected; production tenants don't do it. `license.LicenseValidation.NonProduction()` returns a
+On an Evaluation tenant every license ends 14 days after each activation or renewal, so a "perpetual" license shows
+an end date two weeks out. On a Sandbox or Staging tenant a license ends no later than the key that signed it.
+That's expected; production tenants don't do it. `license.LicenseValidation.NonProduction()` returns a
 marking for a Sandbox or Staging license (the token's `environment` and `notice` claims) and for an evaluation license
 (the `evaluation` claim, read as environment `Evaluation` with a default notice). It returns null on a production license:
 show its notice when it isn't null.
@@ -128,9 +132,7 @@ show its notice when it isn't null.
 ## Logging
 
 Turn on the SDK's logging at **Warning** and above (`UseLoggerFactory` on the builder, see
-[languages/dotnet.md](languages/dotnet.md#logging)). The SDK removes bearer tokens from its log, but not activation
-codes: don't raise the level to Debug or Trace in a shipped app, and tell the user that a Debug log may contain the
-code.
+[languages/dotnet.md](languages/dotnet.md#logging)).
 
 ## Run it once
 

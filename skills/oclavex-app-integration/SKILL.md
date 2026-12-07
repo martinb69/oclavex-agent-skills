@@ -17,8 +17,8 @@ Read the part a step needs before you write code for it; don't load them all.
 - **Signing keys and the tenant are built into the code**, one generated file per environment, chosen at build time.
   Never read signing keys from a file or variable the app's user can change: a swapped key lets anyone sign their
   own license. [connect.md](connect.md) has the layout.
-- **Ask, don't guess, the environment.** Oclavex shows "Production" on staging tenants too, and host names don't
-  tell. The user says whether a tenant is Production, Sandbox or CI.
+- **Ask, don't guess, the environment.** The user says whether a tenant is for the Production, Sandbox or CI build.
+  CI usually shares the sandbox tenant, so neither the portal nor the host name can tell.
 - **Copy the samples, don't invent the API.** `code/` holds the SDK samples' licensing files for this SDK version.
   Copy the one that fits, adapt its namespace, and keep its calls. If a name in this skill and in `code/` differ,
   `code/` is right.
@@ -77,7 +77,7 @@ part it names.
 | `sdk.stored_license_inactive` | The license on the device has ended, isn't valid yet, doesn't cover this version or isn't signed by a pinned key, and the server couldn't be asked for a new one | [activation.md](activation.md#offline-start-and-the-lease) |
 | `sdk.stored_license_for_another_device` | The stored license was issued for another device (a copied license folder). It isn't served here | [activation.md](activation.md#offline-start-and-the-lease) |
 | `sdk.release_not_possible_here` | A device activated from a file can't release over the network, so its seat stays held. The vendor frees it under Activations | [offline.md](offline.md#the-response-takes-a-seat) |
-| A license that ends after 7 days | An Evaluation tenant; licenses renew on activation | [activation.md](activation.md#evaluation-tenants) |
+| A license that ends within two weeks | An Evaluation tenant (14 days from each activation or renewal), or a Sandbox or Staging tenant (no later than its signing key) | [activation.md](activation.md#evaluation-tenants) |
 
 When the error isn't in the table, show the user the server's own explanation (the problem's `detail`) and the
 `codeName`, and include a `traceId` when the error has one: Oclavex support can search their logs by it.

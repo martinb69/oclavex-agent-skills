@@ -10,7 +10,7 @@ who may activate. Match it to the flow the app uses; ask the developer which one
 | Code only, nobody signs in | **Anonymous** | **Anyone with the code** under "Who can redeem the code" |
 | Customer confirms an email address first | **Identity Verification (email)** (API name `IdentityVerification`) | for that level |
 | Customer signs in (browser, own login screen, user token) | **Identify (log in)** (API name `IdentityProvider`) | assigned to the user, or none when the user has exactly one entitlement |
-| A service with no user (client ID and secret) | as the entitlement requires | the code the service sends |
+| A service with no user | **Anonymous** | **Anyone with the code** |
 
 **The default follows the tenant's sign-up setting.** A new offer or order starts at **Identity Verification (email)**
 while customer sign-up is closed, and at **Identify (log in)** once it is open. Read the field on the offer's Rules
@@ -19,23 +19,21 @@ with a code alone.
 
 A mismatch shows in the app as `401 license.authentication_required` with `Requires` `sign_in` or
 `verified_email`. A code sent together with "use the signed-in user's license" is refused with
-`403 license.forbidden_by_policy`, because a code is assigned to no user.
+`403 license.forbidden_by_policy`, because that mode reads the value as one of the user's license keys.
 
 For the browser sign-in flows the developer needs a **public client**: Settings → **API credentials** → **New API credential**,
-type Public, redirect `http://127.0.0.1/callback`. A service with no user needs no API credential: it activates
-with the code alone, on an entitlement at the Anonymous level.
+type Public, redirect `http://127.0.0.1/callback`. A service with no user needs no API credential.
 
 ## Trials
 
 A trial belongs to an entitlement the customer already has: for example 14 days of Pro from the **first
-activation**, then Starter. It is set by the entitlement's trial policy. Ask the operator to look on the offer's or
-entitlement's **Policies** or **Rules** tab; if the portal shows no trial setting, say so: the SDK sample
-`ConsumerDemo.ProvisionSetup` sets it through the admin API.
+activation**, then Starter. On the offer's or entitlement's **Rules** tab, the **Trial period** card's **Add trial
+period** creates the trial; the **Trial activation** card then holds **Trial period in days**, **Trial plan** and **Trial
+start moment** (**After the first license activation** or **Immediately**).
 
-- The trial starts at the first activation, not when the entitlement is created.
 - A plan change during the trial ends the trial at once.
-- On an Evaluation tenant no date in a license is later than 7 days out, the trial's end included; the app reads
-  the trial's end from the plan context instead.
+- On an Evaluation, Sandbox or Staging tenant no date in a license is later than two weeks out, the trial's end
+  included; the app reads the trial's end from the plan context instead.
 
 ## Tries
 
@@ -46,9 +44,10 @@ after the try code changes.
 
 ## Plan changes
 
-- **Changing an offer's plan reaches the next order only.** Existing entitlements keep their plan, whatever the
-  toast says. **Apply to N entitlements** on the offer is the separate, explicit action for existing ones; confirm
-  with the operator that this is what they want before they click it.
+- **Changing an offer's plan reaches the next order only.** On a published offer the change waits in a draft
+  revision until **Review and apply…**. Existing entitlements keep their plan; **Apply to N entitlements made from
+  this offer…** is the separate, explicit action for them. Confirm with the operator that this is what they want
+  before they click it.
 - **Customer requests** arrive under **Plan requests** when the entitlement's policy holds them for approval;
   approve or reject them there. The policy itself (apply at once or hold for approval) **has no portal switch
   yet**: the vendor's back office sets it through the admin API.
@@ -58,8 +57,8 @@ after the try code changes.
 
 On the entitlement's or offer's **Rules** tab, turn on **Require a YubiKey to activate**. Set the activation
 security level to Anonymous when the app activates with a code alone, and create the code for **Anyone with the code**. Hardware
-keys need Professional or Enterprise (Evaluation includes them). Each key takes a seat of its own; the seat is the
-key's, so the same YubiKey on another PC uses the same seat.
+keys need Professional, Flex or Enterprise (Evaluation includes them). Each key takes a seat of its own; the seat
+is the key's, so the same YubiKey on another PC uses the same seat.
 
 ## Offline activation
 

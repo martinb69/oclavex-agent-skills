@@ -14,12 +14,13 @@ shows and check it against the step before you move on.
 
 - **The live portal wins.** Labels and menus change during the preview. When the operator sees another label than
   this skill names, follow the screen and say that the skill is out of date.
-- **Ask which tenant.** The portal shows a green "Production" badge on staging hosts too, so never infer the
-  environment from the screen or the host name. Ask the operator whether this tenant is Production, Sandbox or CI.
+- **Ask which tenant.** The chip in the portal's top bar names the tenant's environment (Production, Sandbox or
+  Staging). Ask the operator whether the tenant is for the Production, Sandbox or CI build: CI usually shares the
+  sandbox tenant.
 - **Limits come from "Your plan".** An Evaluation tenant has room for 3 products, 3 offers and 25 catalog
   features, and 8 entitlements on a production tenant (50 on a sandbox or staging tenant). Licenses on an Evaluation
-  tenant last 7 days and renew on activation, so a "perpetual" license shows `exp` a week out. Check **Your plan**
-  before a step that creates something.
+  tenant end 14 days after each activation or renewal, so a "perpetual" license shows `exp` two weeks out. Check
+  **Your plan** before a step that creates something.
 - **Nothing secret goes through you.** Don't ask for or repeat API client secrets or passwords. Activation codes
   are per customer: hand them to the person who needs them, not into code.
 
@@ -44,9 +45,7 @@ Pick the part that matches the task and read it before giving the first step:
 | The app gets `401 license.authentication_required` with `Requires` `sign_in` or `verified_email` | The offer or entitlement asks for a signed-in user or a confirmed email, or the code isn't for **Anyone with the code** | Set the activation security level the app's flow needs ([licensing-rules.md](licensing-rules.md)) |
 | The app gets `409 license.seat_limit_reached`, "Every seat on this license is in use" | Every seat is taken, often by a developer's test run | Find the holder under **Activations** ([publish-order.md](publish-order.md#seats)) |
 | The app gets `403 license.try_ended` | The device used its one try on this offer | Expected; see tries in [licensing-rules.md](licensing-rules.md#tries) |
-| The plan grid shows "No plans in this revision" right after a save | A display glitch | Reload the page; the values are there |
 | Grey `192.168.1.0/24` in "Allowed IP ranges" | Placeholder text, not a value | Leave it; the field is empty |
-| Toast "Usage plan applied to the entitlement" after changing an offer's plan | Misleading: the change reaches the **next** order only | See plan changes in [licensing-rules.md](licensing-rules.md#plan-changes) |
 
 ## Handing over to the developer
 

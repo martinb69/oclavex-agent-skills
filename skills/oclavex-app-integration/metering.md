@@ -51,8 +51,8 @@ await client.FlushAsync(); // send now instead of later
 ## Show the usage
 
 `Session.AssetConsumption.GetUsageStatusAsync(session, metric)` returns `AssetMeteredUsageStatusDto`: used, limit,
-tier, policy and when the period resets. Its value is null when the license counts nothing for that metric. The
-limit already includes any add-on grant, after a refresh.
+tier, policy and when the period resets. A metric the license doesn't track fails with `ErrorCodeName`
+`license.metric_not_tracked`. The limit already includes any add-on grant, after a refresh.
 
 ## C and C++
 

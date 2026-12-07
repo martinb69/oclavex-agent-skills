@@ -3,8 +3,8 @@
 The app can ask a customer to rate a feature and let them send a problem, an idea or a comment. Both go to
 Oclavex signed in with the license's own token: no account, no secret. The vendor reads them in the portal under
 **Feedback**, and sets the rating questions under **Feature ratings** (the `oclavex-portal-setup` skill). The
-vendor's Oclavex plan must include user ratings (Evaluation, Professional or Enterprise); otherwise the calls are
-refused with `403 license.no_permission`.
+vendor's Oclavex plan must include user ratings (Evaluation, Professional, Flex or Enterprise); otherwise the calls
+are refused with `403 license.no_permission`.
 
 The calls are on `Session.Feedback`, shown in `code/dotnet/ConsumerDemo/PlanLicensing.cs`.
 
@@ -31,8 +31,9 @@ sends a reply address.
 
 ## The reply address
 
-Without `contactEmail`, Oclavex files the item with the **entitlement's contact** as reply address. That may be
-someone other than the person who wrote it (an IT admin, a buyer).
+Oclavex takes the first reply address it has: the signed-in user's email, then `contactEmail`, then the email the
+activation was confirmed with, then the **entitlement's contact**. The entitlement's contact may be someone other
+than the person who wrote the item (an IT admin, a buyer).
 
 To let the vendor answer the writer, the app **asks for their email address explicitly**, in the feedback form,
 with a short line such as "We'll only use this address to answer your feedback." Leave the field optional and

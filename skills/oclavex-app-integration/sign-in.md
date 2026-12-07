@@ -16,7 +16,9 @@ returns a configured `LicenseClientBuilder`; build the session from it and call 
 | A service or server with no user | machine | `MachineLicensing.cs` | Anonymous, code for Anyone with the code |
 
 Every flow starts from the same builder: `UsePublicKeys`, `UseNodeId` (this device) and `UseOclavexHttpClient`
-(the tenant). Only the part that says who is asking differs.
+(the tenant). Only the part that says who is asking differs. These builders send the computer's name as the device
+name and upload no usage: add `UseNoDeviceName()` (or `UseDeviceName(name)`) and `UseTransactionProcessorBuilder()`
+to the builder you copy.
 
 ## Activation code
 
@@ -38,9 +40,10 @@ address in the app, with a line saying what it is for.
 
 ## Sign-in callback
 
-`UseSignIn(callback)`: the callback runs once when the server says a signed-in user is needed, returns the user's
-access token (or null when the user cancels), and the activation is retried once. The token is used for that call
-only.
+`UseSignIn(callback)`: when the server refuses an activation with a requirement, the callback runs once with its
+name. For `sign_in` the callback returns the user's access token (or null when the user cancels), and the
+activation is retried once with that token, for that call only. For `verified_email`, `hardware_key` and
+`hardware_key_touch` the SDK ignores what the callback returns, so show the login screen only for `sign_in`.
 
 **Getting the token from the app's own login screen.** The screen asks for the user's Oclavex e-mail and password
 and exchanges them at the tenant's token endpoint with the password grant:
@@ -58,9 +61,9 @@ and exchanges them at the tenant's token endpoint with the password grant:
   around it as well as around the activation, and show a plain message such as "Can't reach the license server.
   Check the connection and try again.", never a stack trace.
 
-**Offline start.** The license store is keyed on the activation code, the device and the app info, not on a user
-token. An app that logs the user in first and builds the session afterwards can't start offline: the login fails
-before the stored license is read. Build the session first, let the SDK call `signIn` only when the server asks for a
+**Offline start.** The license store is keyed on the activation code and the app info, not on a user token. An app
+that logs the user in first and builds the session afterwards can't start offline: the login fails before the stored
+license is read. Build the session first, let the SDK call `signIn` only when the server asks for a
 user, and a stored license starts the app with no network and no login. The first activation still needs the
 network and the login. Don't log in before `AccessLicenseAsync()`.
 
@@ -76,9 +79,9 @@ app print the address instead.
 ## User token
 
 The app passes an `IAuthenticationProvider` that returns the user's token. With an empty code, the server uses the
-license assigned to the signed-in user (`UseInteractiveUserActivation()`); that works when the user has exactly one
-entitlement. **A code sent together with interactive activation is refused with `403 license.forbidden_by_policy`**:
-send one or the other.
+license assigned to the signed-in user (`UseInteractiveUserActivation()`). A user with more than one license sends
+the key of the license to use as the code; the license's page in the user portal shows the key. **An activation code sent with interactive
+activation is refused with `403 license.forbidden_by_policy`**, because this mode reads the value as a license key.
 
 **The token step.** The `IAuthenticationProvider` returns a token the app already holds. From the app's own login
 screen, get it with the password grant described under [Sign-in callback](#sign-in-callback), then return it from

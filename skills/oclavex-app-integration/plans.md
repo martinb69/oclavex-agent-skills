@@ -18,9 +18,10 @@ secret.
 ## Offline
 
 The three plan calls ask Oclavex, so they need the network. The license's feature values don't: gate on the stored
-license as usual ([activation.md](activation.md)). Offline, `PlanLicensing` throws the connection error
-(`HttpRequestException`) from each plan call, and a call that isn't caught ends the app. Catch it where the app shows
-the plan, and show a plain message such as "Can't reach Oclavex. Your features still work." instead of the plan name.
+license as usual ([activation.md](activation.md)). Offline, each plan call in `PlanLicensing` throws:
+`HttpRequestException`, `TaskCanceledException` on a timeout, or `InvalidOperationException` when there is no
+license. A call that isn't caught ends the app. Catch these where the app shows the plan, and show a plain message
+such as "Can't reach Oclavex. Your features still work." instead of the plan name.
 
 ## The trial
 
@@ -28,7 +29,8 @@ A trial belongs to an entitlement the customer has: for example 14 days of Pro f
 Starter unless they choose another plan.
 
 - The license carries the trial plan's values while it runs. Show the trial's plan and end from
-  `GetPlanAsync()`, not from the token: on an Evaluation tenant no date in a license is later than 7 days out.
+  `GetPlanAsync()`, not from the token: on an Evaluation, Sandbox or Staging tenant no date in a license is later
+  than two weeks out.
 - When the trial ends, the next refresh brings the following plan's values; the app needs no restart. Refresh on a
   timer (for example hourly) or at start-up.
 - A plan change during the trial ends the trial at once.

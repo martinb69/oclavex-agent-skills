@@ -1,6 +1,6 @@
 # Ratings and feedback
 
-Ratings and feedback need a tenant plan with user ratings (Evaluation, Professional or Enterprise; not Basic).
+Ratings and feedback need a tenant plan with user ratings (Evaluation, Professional, Flex or Enterprise; not Basic).
 The app sends them with the license's own token, so customers need no account.
 
 ## Rating campaigns
@@ -21,6 +21,7 @@ When Oclavex has nothing to ask, the app asks nothing.
 - **Grow → Feedback**: problem reports, feature requests and comments on the first tab, ratings on the **Ratings**
   tab.
 - A customer can send 20 items a day from one activation. Titles take up to 100 characters, texts up to 5,120.
-- **Reply address.** When the app sends no email address, Oclavex files the item with the **entitlement's contact**
-  as the reply address. That contact may be someone other than the person who wrote it. If the operator wants to
-  answer the writer, the app has to ask the writer for their address (the developer's skill does that).
+- **Reply address.** Oclavex takes the first address it has: the signed-in user's email, then the address the app
+  sends, then the email the activation was confirmed with, then the **entitlement's contact**. The entitlement's
+  contact may be someone other than the person who wrote the item. If the operator wants to answer the writer, the
+  app has to ask the writer for their address (the developer's skill does that).

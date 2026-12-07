@@ -103,8 +103,8 @@ project's own build mechanism, and write down in the module's marker comment how
 
 ## Refresh the keys
 
-Sandbox and staging tenants replace their signing key every week. When the app reports "signed by key '…', which
-this application does not pin":
+Sandbox and staging tenants replace their signing key every week, so a build stops accepting new licenses within
+two weeks of its key list. When the app reports "signed by key '…', which this application does not pin":
 
 1. Ask the user to paste the current list from **Settings → License signing keys** for that environment.
 2. Replace the environment's `SigningKeys`: add the new key ids, drop the ones the portal no longer lists.
@@ -117,4 +117,4 @@ For Production, pin a new key as soon as the portal lists it, and ship that buil
 - A developer's test activation code goes in user secrets (`dotnet user-secrets set Oclavex:ActivationCode …`) or
   the variable `OCLAVEX_ACTIVATION_CODE`.
 - CI builds with `-p:OclavexEnvironment=CI`, takes its code from the pipeline's secret store, and releases the
-  session in a step that always runs, also when tests fail.
+  seat in the test process that activated, also when tests fail.

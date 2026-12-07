@@ -1,7 +1,8 @@
 # Metered features, quotas and add-ons
 
-Metering needs a tenant plan with usage metering (Evaluation, Professional or Enterprise). On a plan without it,
-Oclavex takes a Metered feature but counts nothing.
+Metering needs a tenant plan with usage metering (Evaluation, Professional, Flex or Enterprise). On a plan without
+it, the portal refuses the meter (**+ Create** below), and the app's usage calls get
+`403 license.usage_metering_not_licensed`.
 
 ## A metered feature, step by step
 
@@ -9,8 +10,8 @@ Oclavex takes a Metered feature but counts nothing.
 2. **Monitored asset.** Saving the feature does **not** create its meter. The feature list's **Usage tracking**
    column shows **+ Create**: click it, and the **Create monitored asset** dialog opens with the metric name, unit
    and type filled in. Save it.
-3. **Period.** On the product's **Monitoring** tab, open the monitored asset and its **Quota** tab, and add the
-   metered usage there. It is created at once, with
+3. **Period.** On the product's **Monitoring** tab, open the monitored asset and its **Usage quota** card, and add
+   the metered usage there. It is created at once, with
    Period **Month** and **Resets at the calendar boundary** (00:00 UTC on the 1st). Change it only if the operator
    wants another period.
 4. **Allowance per plan.** In the plan grid, give the metered feature the value option **Tiered absolute** and set
@@ -43,8 +44,9 @@ Policy **None** on an **Over usage** tier also refuses, as Deny does; choose Den
 
 1. **Create the add-on** under Catalog → Add-ons. Pick its **suite**: each add-on belongs to one suite. Add each feature with an **Operation**: Replace, **Add**,
    Multiply or Tiered. For "+500 images", use **Add 500**; check the result on the add-on's **Effective values** tab.
-2. **Publish it** from its row menu. Only a published add-on can be granted, and a published add-on can't be
-   edited.
+2. **Publish it** from its row menu. Only a published add-on can be granted. **Edit…** on a published add-on makes a
+   draft with the same code; publishing that draft archives the old add-on, and entitlements that hold the old one
+   keep its values.
 3. **Grant it**, either way: **Grow → Add-on grants → New add-on grant** (choose the **Entitlement**, the **Add-on**,
    **Starts** and **Expires**), or on the entitlement: **Plan** tab → **Add-ons**, at the bottom below Custom override. Set
    **Starts** and **Expires**; times are stored as 00:00. To take a grant back, use **Remove add-on** on the

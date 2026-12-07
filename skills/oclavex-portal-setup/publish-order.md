@@ -8,7 +8,8 @@ started" checklist leaves several of them out.
 2. **Features.** On the product, add each feature with its type: Boolean (on or off), Numeric (a number such as
    seats), Metered (counted usage, see [metering-and-addons.md](metering-and-addons.md)). Status **Published** is
    for what customers pay for. **Preview** ("early access") is in license tokens too, but its definition may still
-   change.
+   change. A feature added to a Draft product starts as Draft, which keeps the feature out of license tokens and
+   blocks publishing the plan set and the product: set each feature to Published or Preview first.
 3. **Plan set and plans.** On the product's **Plans** tab, create a plan set, then its plans, and set each feature's
    value per plan. Every plan should name every feature. A feature cell marked "from product" isn't set on this plan, so the license gets the product's value. Choose **Not included** to leave the feature out of the plan.
 4. **Publish the plan set revision.** The revision's **⋮ → Lifecycle → Set Published**. Saving a plan doesn't
@@ -29,8 +30,8 @@ started" checklist leaves several of them out.
    runs.
 8. **Activation code.** The entitlement's row menu → **Create activation code…**. No code is created with the
    entitlement. For an app that activates without sign-in, open the **New activation code** dialog's
-   **Who can redeem the code** and choose **Anyone with the code**; it is greyed out while the entitlement's
-   security level is Identity Verification. Codes are listed under **Licensing →
+   **Who can redeem the code** and choose **Anyone with the code**; that option is greyed out unless the
+   entitlement's security level is Anonymous. Codes are listed under **Licensing →
    Activation codes**, by entitlement name only.
 9. **Connect your app.** Settings → **Connect your app** shows the tenant host, tenant name and the public signing
    keys with their key ids, filled in for this tenant. Hand that snippet to the developer, with the environment.
@@ -45,7 +46,7 @@ from the same device reuses its seat. A developer's test run takes a seat too, s
 refused with `409 license.seat_limit_reached`.
 
 - **Licensing → Activations** lists the sessions, with device fingerprint and an "Evaluation" marker on the expiry
-  date of a 7-day evaluation license. The refusal doesn't name the holder: find it here.
+  date of a 14-day evaluation license. The refusal doesn't name the holder: find it here.
 - Free a seat from the app first (it releases its own seat; the developer's skill does this after each test run).
   If the device is gone, use **Release seat** on the row when the portal shows it.
 - Two clients on one PC (for example a REST script and the SDK) are two devices to Oclavex, because their
@@ -54,5 +55,5 @@ refused with `409 license.seat_limit_reached`.
 ## Signing keys
 
 Settings → **License signing keys** lists every live key with its key id. Sandbox and staging tenants replace their
-key every week; the app pins every live key by id, so after a rotation the developer pastes the new list. Tell the
-developer when a new key appears.
+key every week; the app pins every live key by id, so an app build stops accepting new licenses within two weeks of
+its key list. Tell the developer when a new key appears.

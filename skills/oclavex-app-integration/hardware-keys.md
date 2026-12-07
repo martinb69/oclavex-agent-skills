@@ -4,13 +4,13 @@ The license is tied to a YubiKey, so the app works on whichever PC the key is pl
 Oclavex checks the key's attestation (made inside a genuine YubiKey) before it issues the license. .NET only.
 
 **Needs:** a YubiKey 5 series with firmware 5.7 or later (Linux also needs `pcscd`), and a vendor plan with
-hardware keys (Professional, Enterprise or Evaluation). In the portal, the entitlement or offer requires a YubiKey
-(the `oclavex-portal-setup` skill).
+hardware keys (Professional, Flex, Enterprise or Evaluation). In the portal, the entitlement or offer requires a
+YubiKey (the `oclavex-portal-setup` skill).
 
 ## .NET
 
-Copy `code/dotnet/YubiKeySample/YubiKeyLicensing.cs` (and `ILicensing.cs`, or drop the interface). Packages:
-`Revenusion.Oclavex.Client.HardwareKeys`, and `Revenusion.Oclavex.Client.OfflineStore` for activation by file.
+Copy `code/dotnet/YubiKeySample/YubiKeyLicensing.cs` (and `ILicensing.cs`, or drop the interface). The copied file
+needs both `Revenusion.Oclavex.Client.HardwareKeys` and `Revenusion.Oclavex.Client.OfflineStore`.
 
 ```csharp
 await using var licensing = new YubiKeyLicensing("Your Company", options: null, licenseFolder);
@@ -20,12 +20,12 @@ var checkedNow = await licensing.CheckAsync();   // before a licensed feature: i
 ```
 
 - Every method returns a `LicensingResult`: `Succeeded`, a `LicensingProblem` the app's UI turns into its own
-  message, and `Detail`, the server's or the key's explanation. The methods never wait for the user.
+  message, and `Detail`, the server's or the key's explanation. On a key that requires a touch, a call waits up to 15 seconds for it.
 - **The vendor name** (`"Your Company"`) labels the key on the YubiKey: use the company or product name, and never
   change it in a release. Another name means another key, and another seat.
 - **Unbind before removing the key.** `UnbindAsync(tenantUrl, activationCode, signingKeys)` releases the seat first,
-  then removes the key. Removing the key alone leaves the seat taken: the license has no lease, so only the portal's
-  Release seat frees it then.
+  then removes the key. Only the key can release its seat, so removing the key alone leaves the seat taken until the
+  operator uses the portal's Release seat, or until the lease ends when the license has one.
 - **Touch.** `new YubiKeyOptions { TouchPolicy = YubiKeyTouchPolicy.Always }` makes the key sign only after a touch
   (within 15 seconds). The policy is fixed when the key is created: changing it means unbinding and creating the key
   again.

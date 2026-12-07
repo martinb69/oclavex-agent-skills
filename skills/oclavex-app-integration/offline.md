@@ -48,8 +48,8 @@ installed license there, encrypted.
   device reports by the same file trip: usage file out, receipt back.
 - Counted uses are kept in a file on the device and survive a restart. Usage counted after the usage file was
   written stays, and goes out with the next report.
-- Only on an Evaluation or sandbox tenant are licenses time-limited, so an offline license there shows a lease even
-  when the vendor set none. On a live tenant, a response without a lease shows none.
+- Only on an Evaluation, Sandbox or Staging tenant are licenses time-limited, so an offline license there shows a
+  lease even when the vendor set none. On a live tenant, a response without a lease shows none.
 
 ## C and C++
 

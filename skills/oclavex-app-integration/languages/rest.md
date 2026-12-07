@@ -34,25 +34,28 @@ reach the license server. Check the connection and try again.", never a stack tr
      clicked.
 2. **Verify the token** before using it. It is an RS256 JWT. Its signing key is named by the header's **`kid`**, the same id
    as the payload's `key_id` claim (a token issued before the header carried it has only the claim). Look that id up in the pinned keys (base64 PKCS#1 `RSAPublicKey`);
-   refuse the token if the id isn't pinned or the signature fails. Check `nbf` and `exp`, and `lease_exp` when
-   present. A license with no end (a perpetual one, the default order) carries `exp` and `lease_exp` 253402300799,
+   refuse the token if the id isn't pinned or the signature fails. Check `nbf`, `exp` and, when present,
+   `lease_exp`; past `exp` the license still works until `grace_exp`, when the token has one. A license with no end (a perpetual
+   one, the default order) carries `exp` and `lease_exp` 253402300799,
    which is 9999-12-31T23:59:59Z. Read it as "no end date", and never format it with a platform time function:
    Python's `time.gmtime` raises `OSError` on it on Windows. Claims the app reads: `lic` (license model, for example `perpetual` or `trial`), `features`,
    `usage_limits`, `products`, `trial_exp`, `max_ver`, `environment`, `notice`.
-   - **`features` is a string**, not an array: JSON text that holds an array of `{"code", "val", "enable"}`
-     objects, for example `"[{\"code\":\"export\",\"val\":\"true\",\"enable\":true}]"`. Parse the string first. A
-     feature is on when its entry exists with `enable: true`; for a switch, `val` is `"true"` or `"false"` as text,
-     and a metered feature may have no `val`.
+   - **`features`, `usage_limits` and `products` are strings**, not arrays: JSON text. `features` holds an array of
+     `{"code", "val", "enable"}` objects, for example `"[{\"code\":\"export\",\"val\":\"true\",\"enable\":true}]"`.
+     Parse the string first. A feature is on when its entry exists with `enable: true`, has no `deny: true`, and its
+     own `exp` (an ISO 8601 time), if any, hasn't passed; for a switch, `val` is `"true"` or `"false"` as text, and a
+     metered feature may have no `val`.
 3. **Cache** the token in the user's app data and verify it again at every start; activate again when it no longer
    verifies or its lease has run out.
 4. **Renew:** `POST activations/renew` (session) before `lease_exp`, with the device fingerprint in the
    `X-Device-Fingerprint` header; the answer replaces the token, and only the latest token renews. A 401 means
    activate again: a token past its `lease_exp` (`license.session_token_rejected`), an older token
-   (`license.token_superseded`, the license was renewed on another device) or another device's fingerprint
-   (`license.device_mismatch`).
+   (`license.token_superseded`: a renewal or another activation of the session issued a newer one) or another
+   device's fingerprint (`license.device_mismatch`).
 5. **Release:** `POST activations/release` (session) gives the seat back: `204` on success. Call it at the end of every
-   test run that activated, and say the seat is free only on the `204`: any other answer means the seat is still held
-   (offer the operator's **Activations → Release seat…**). Don't print "Seat released." after a failed or offline
+   test run that activated, and say the seat is free only on the `204` or on `409 license.no_active_session` (the
+   session had already ended): any other answer means the seat is still held (offer the operator's
+   **Activations → Release seat…**). Don't print "Seat released." after a failed or offline
    activation.
 
 ## Plans
@@ -63,7 +66,7 @@ reach the license server. Check the connection and try again.", never a stack tr
 | Request a plan change | `POST consumer/me/plan-change-requests` with `{ "requestedPlanName": "…" }` |
 | List requests | `GET consumer/me/plan-change-requests` |
 
-After a change, activate again to get the new values. A renewal keeps the values the license was activated with.
+After an applied change, renew or activate again: the new token carries the new plan's values.
 
 ## Usage
 
@@ -88,15 +91,14 @@ After a change, activate again to get the new values. A renewal keeps the values
 
 | Call | Path |
 |---|---|
-| The rating question | `GET usage/rating-prompt`; empty when there is nothing to ask |
+| The rating question | `GET usage/rating-prompt`; `204` when there is nothing to ask |
 | Rate | `POST consumer/me/rating` with the question's `productId`, `featureId`, `featureCode`, a `rating` of 1 to 5 and an optional `remark` |
-| Feedback | `POST consumer/me/feedback` with `kind` (`FeatureRequest`, `ProblemReport`, `GeneralComment`), `title`, `body` |
+| Feedback | `POST consumer/me/feedback` with `kind` (`FeatureRequest`, `ProblemReport`, `GeneralComment`), `title`, `body` and an optional `contactEmail` (the reply address) |
 
 `403 license.no_permission` means the vendor's plan has no user ratings. Ask the writer for an email address before
 sending one ([../feedback.md](../feedback.md)).
 
 ## Before you rely on it
 
-These paths come from the .NET SDK's HTTP client, not from a published REST contract. Check each one against the
-API reference in the Oclavex docs (https://oclavex.com/docs/) for the tenant's version, and run every call once
-against the sandbox tenant before shipping.
+These paths are in the Provision REST reference in the Oclavex docs (https://oclavex.com/docs/). Run every call
+once against the sandbox tenant before shipping.

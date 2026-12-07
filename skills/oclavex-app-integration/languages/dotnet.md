@@ -12,7 +12,7 @@ Check the app's `TargetFramework` before you copy anything.
 | The app targets | What changes |
 |---|---|
 | `net10.0` | Nothing: copy the files as they are. |
-| `net8.0` (or 9) | In `YubiKeyLicensing.cs`, `X509CertificateLoader.LoadCertificate(bytes)` is .NET 9+: use `new X509Certificate2(bytes)` on .NET 8. |
+| `net8.0` | In `YubiKeyLicensing.cs`, `X509CertificateLoader.LoadCertificate(bytes)` is .NET 9+: use `new X509Certificate2(bytes)` on .NET 8. |
 | .NET Framework, Unity, other `netstandard2.0` hosts | `<LangVersion>latest</LangVersion>` in the project, because the files use newer C# syntax. A few newer APIs need their older form; see below. |
 
 `AnonymousAuthentication`, which every flow without a user uses (the machine flow too,
@@ -45,7 +45,7 @@ newer sample file can add one.
 | `AnonymousAuthentication`, `ClientCredentialsAuthentication` | the same two: they bring `Revenusion.Oclavex.HttpConnector`, where both live |
 | Dependency injection in an ASP.NET Core or generic host | `Revenusion.Oclavex.Client.AspNetCore` (`net10.0` only; it brings the two above) |
 | Offline activation by file | `Revenusion.Oclavex.Client.LicenseConsumer`, `Revenusion.Oclavex.Client.OfflineStore` |
-| YubiKey | `Revenusion.Oclavex.Client.HardwareKeys`, and `Revenusion.Oclavex.Client.OfflineStore` for files |
+| YubiKey | `Revenusion.Oclavex.Client.HardwareKeys`, `Revenusion.Oclavex.Client.OfflineStore` |
 
 The app doesn't use `Revenusion.Oclavex.Client.Admin`. That package calls the admin API and belongs in the
 vendor's back-office tools.
@@ -81,8 +81,8 @@ dotnet user-secrets set Oclavex:ActivationCode <code>
 
 or from the variable `OCLAVEX_ACTIVATION_CODE`. A shipped app takes the code from its user.
 
-An ASP.NET Core host that uses `ClientCredentialsAuthentication` keeps `LicenseConsumerClientSecret` in user secrets
-during development and in an environment variable or the host's secret store in production.
+An ASP.NET Core host that uses `ClientCredentialsAuthentication` keeps `Oclavex:Tenant:LicenseConsumerClientSecret` in
+user secrets during development and in an environment variable or the host's secret store in production.
 
 ## Logging
 
@@ -105,7 +105,7 @@ var builder = new LicenseClientBuilder()
 
 In an app with dependency injection, take the host's `ILoggerFactory` and set the same filter in its logging
 configuration. The SDK also publishes an `ActivitySource` and a `Meter` named `Oclavex.Consumer` for
-OpenTelemetry. The SDK removes bearer tokens from its log lines, not activation codes: keep shipped apps at Warning.
+OpenTelemetry.
 
 ## Check the result
 
