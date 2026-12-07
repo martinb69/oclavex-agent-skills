@@ -20,7 +20,7 @@ var checkedNow = await licensing.CheckAsync();   // before a licensed feature: i
 ```
 
 - Every method returns a `LicensingResult`: `Succeeded`, a `LicensingProblem` the app's UI turns into its own
-  message, and `Detail`, the server's or the key's explanation. On a key that requires a touch, a call waits up to 15 seconds for it.
+  message, and `Detail`, the server's or the key's explanation.
 - **The vendor name** (`"Your Company"`) labels the key on the YubiKey: use the company or product name, and never
   change it in a release. Another name means another key, and another seat.
 - **Unbind before removing the key.** `UnbindAsync(tenantUrl, activationCode, signingKeys)` releases the seat first,
