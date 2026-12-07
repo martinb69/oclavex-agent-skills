@@ -47,8 +47,9 @@ newer sample file can add one.
 | Offline activation by file | `Revenusion.Oclavex.Client.LicenseConsumer`, `Revenusion.Oclavex.Client.OfflineStore` |
 | YubiKey | `Revenusion.Oclavex.Client.HardwareKeys`, and `Revenusion.Oclavex.Client.OfflineStore` for files |
 
-Never add `Revenusion.Oclavex.Client.Admin` to the app the vendor ships: it changes the vendor's account and
-needs an admin credential. It belongs in a back-office tool.
+Keep `Revenusion.Oclavex.Client.Admin` out of the app the vendor ships. The admin package signs in with an API
+client secret, and anyone holding a copy of the app could extract that secret and use it to change the vendor's
+products, plans and entitlements. Use the admin package only in the vendor's own back-office tools.
 
 The packages are on nuget.org as the `0.1.0-beta` pre-release, so each install command carries `--prerelease`:
 `dotnet add package <id> --prerelease`. To test an unreleased local build of the SDK, reference the SDK projects from a
