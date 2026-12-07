@@ -63,7 +63,7 @@ endif()
 2. `oclavex_config_add_public_key(config, key_id, key)` once per entry of `OCLAVEX_SIGNING_KEYS`. Always pass the
    key id: mixing a NULL id with named keys returns `OCLAVEX_E_CONFIG`. `code/cpp/basic_example.cpp` takes every key as
    `<key-id>:<base64-key>` on its command line and pins each under its id.
-3. `oclavex_config_set_activation_code(config, code)` with the customer's code (never a literal in source).
+3. `oclavex_config_set_activation_code(config, code)` with the customer's code.
    `oclavex_config_set_activation_email` for the email flow.
 4. `oclavex_config_set_license_store_dir` and `oclavex_config_set_transaction_store_dir` to folders in the user's
    app data, so the license and unsent usage survive a restart.

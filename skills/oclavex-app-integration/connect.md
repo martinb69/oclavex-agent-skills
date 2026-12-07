@@ -43,7 +43,6 @@ Licensing/OclavexTenant.CI.cs           #if OCLAVEX_CI
 
 ```csharp
 // Managed by the oclavex-app-integration skill (connect.md): the Sandbox tenant, from "Connect your app".
-// Public values only. Never put an activation code or a secret here.
 #if OCLAVEX_SANDBOX
 namespace YourApp.Licensing;
 
@@ -116,6 +115,6 @@ For Production, pin a new key as soon as the portal lists it, and ship that buil
 ## Test codes and CI
 
 - A developer's test activation code goes in user secrets (`dotnet user-secrets set Oclavex:ActivationCode …`) or
-  the variable `OCLAVEX_ACTIVATION_CODE`, never in a file in the repository.
+  the variable `OCLAVEX_ACTIVATION_CODE`.
 - CI builds with `-p:OclavexEnvironment=CI`, takes its code from the pipeline's secret store, and releases the
   session in a step that always runs, also when tests fail.
