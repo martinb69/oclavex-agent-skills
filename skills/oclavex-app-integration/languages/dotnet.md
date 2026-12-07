@@ -50,10 +50,9 @@ newer sample file can add one.
 Never add `Revenusion.Oclavex.Client.Admin` to the app the vendor ships: it changes the vendor's account and
 needs an admin credential. It belongs in a back-office tool.
 
-The packages are not on nuget.org yet: the SDK has no release. Until the first one, the user either references the
-SDK projects from a checkout of the SDK repository, or packs a local feed at version `0.0.0-local`; the SDK's README
-("Installation") has both. Once a release is on nuget.org, a beta is a pre-release to NuGet:
-`dotnet add package <id> --prerelease`.
+The packages are on nuget.org as the `0.1.0-beta` pre-release, so each install command carries `--prerelease`:
+`dotnet add package <id> --prerelease`. To test an unreleased local build of the SDK, reference the SDK projects from a
+checkout of the SDK repository or pack a local feed at version `0.0.0-local` (the SDK's README, "From source", has both).
 
 **A local feed and the global NuGet cache.** NuGet keeps every version it has restored in its global cache, so a stale
 `0.0.0-local` from an earlier build beats a fresh pack, and the app then fails at activation (400 `validation.failed`
