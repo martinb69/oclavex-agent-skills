@@ -51,6 +51,7 @@ const char* status_name(oclavex_license_status_t status) {
         case OCLAVEX_LICENSE_NOT_YET_VALID: return "not-yet-valid";
         case OCLAVEX_LICENSE_VERSION_NOT_SUPPORTED: return "version-not-supported";
         case OCLAVEX_LICENSE_RELEASED_AFTER_MAINTENANCE: return "released-after-maintenance";
+        case OCLAVEX_LICENSE_OFFLINE_PERIOD: return "offline-period";
         default: return "invalid";
     }
 }
