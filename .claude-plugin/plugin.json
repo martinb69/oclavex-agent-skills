@@ -1,6 +1,6 @@
 {
   "name": "oclavex",
-  "version": "0.1.0-beta",
+  "version": "0.1.0-beta.2",
   "description": "Add Oclavex licensing to your app (activation, sign-in flows, plans, metering, feedback, offline, YubiKey) and set up what you sell in the Oclavex Provision Portal.",
   "author": {
     "name": "Revenusion"
