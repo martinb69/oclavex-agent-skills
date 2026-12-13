@@ -50,7 +50,7 @@ newer sample file can add one.
 The app doesn't use `Revenusion.Oclavex.Client.Admin`. That package calls the admin API and belongs in the
 vendor's back-office tools.
 
-The packages are on nuget.org as the `0.1.0-beta` pre-release, so each install command carries `--prerelease`:
+The packages are on nuget.org as the `0.1.0-beta.2` pre-release, so each install command carries `--prerelease`:
 `dotnet add package <id> --prerelease`. To test an unreleased local build of the SDK, reference the SDK projects from a
 checkout of the SDK repository or pack a local feed at version `0.0.0-local` (the SDK's README, "From source", has both).
 
