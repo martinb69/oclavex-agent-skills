@@ -5,8 +5,8 @@ The licensing code comes from `code/dotnet/`; this page has what goes around it.
 ## Target frameworks
 
 Every package an app embeds targets `netstandard2.0` and `net10.0`, except
-`Revenusion.Oclavex.Client.AspNetCore`, which is `net10.0` only. The two vendor-side packages,
-`Revenusion.Oclavex.Client.Admin` and `Revenusion.Oclavex.DtoModels.Admin`, are `netstandard2.0` only. The SDK's README names .NET Framework, Unity, MAUI and mobile apps as the `netstandard2.0` targets.
+`Revenusion.Oclavex.Client.AspNetCore`, which is `net10.0` only. The vendor-side package,
+`Revenusion.Oclavex.Client.Admin`, is `netstandard2.0` only and carries the admin DTOs. The SDK's README names .NET Framework, Unity, MAUI and mobile apps as the `netstandard2.0` targets.
 Check the app's `TargetFramework` before you copy anything.
 
 | The app targets | What changes |
