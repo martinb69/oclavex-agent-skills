@@ -1,12 +1,12 @@
 {
   "name": "oclavex",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0",
   "description": "Add Oclavex licensing to your app (activation, sign-in flows, plans, metering, feedback, offline, YubiKey) and set up what you sell in the Oclavex Provision Portal.",
   "author": {
     "name": "Revenusion"
   },
   "homepage": "https://oclavex.com/docs/",
-  "repository": "https://github.com/martinb69/monetizeit-dotnet",
+  "repository": "https://github.com/martinb69/oclavex-agent-skills",
   "license": "Apache-2.0",
   "keywords": ["oclavex", "licensing", "activation", "entitlements", "metering"]
 }

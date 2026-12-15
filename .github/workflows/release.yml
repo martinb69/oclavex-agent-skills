@@ -1,0 +1,27 @@
+# Runs scripts/release-check.ps1 on a release tag (v<version>). Nothing runs on a branch push.
+# The sample copies come from the SDK repositories at their pinned commits; the SDK_READ_TOKEN secret
+# reads them while those repositories are private.
+name: Release check
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+
+      - name: Release check
+        shell: pwsh
+        env:
+          SDK_READ_TOKEN: ${{ secrets.SDK_READ_TOKEN }}
+        run: |
+          if ($env:SDK_READ_TOKEN) {
+            git config --global url."https://x-access-token:$($env:SDK_READ_TOKEN)@github.com/".insteadOf 'https://github.com/'
+          }
+          ./scripts/release-check.ps1 -Version $env:GITHUB_REF_NAME.Substring(1)

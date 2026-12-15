@@ -1,0 +1,16 @@
+{
+  "name": "oclavex",
+  "owner": {
+    "name": "Revenusion"
+  },
+  "metadata": {
+    "description": "The Oclavex agent skills for every Oclavex SDK."
+  },
+  "plugins": [
+    {
+      "name": "oclavex",
+      "source": "./",
+      "description": "Skills for adding Oclavex licensing to an app and for setting up what you sell in the Oclavex Provision Portal."
+    }
+  ]
+}

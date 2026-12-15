@@ -1,0 +1,26 @@
+{
+  "$comment": "Where the copies under skills/oclavex-app-integration/code/ come from: per SDK repository, the commit and, per file, its path there -> its path under code/. scripts/sync-samples.ps1 copies them; -Check fails on a stale copy.",
+  "sources": [
+    {
+      "repository": "martinb69/monetizeit-dotnet",
+      "commit": "5789719ee180a09eaea7edbdf1c8541e88438c88",
+      "files": {
+        "dotnet/samples/BasicSample/ActivationCodeLicensing.cs": "dotnet/BasicSample/ActivationCodeLicensing.cs",
+        "dotnet/samples/AuthFlowsDemo/Licensing/ActivationCodeLicensing.cs": "dotnet/AuthFlows/ActivationCodeLicensing.cs",
+        "dotnet/samples/AuthFlowsDemo/Licensing/ActivationEmailLicensing.cs": "dotnet/AuthFlows/ActivationEmailLicensing.cs",
+        "dotnet/samples/AuthFlowsDemo/Licensing/AnonymousTryLicensing.cs": "dotnet/AuthFlows/AnonymousTryLicensing.cs",
+        "dotnet/samples/AuthFlowsDemo/Licensing/BrowserSignInLicensing.cs": "dotnet/AuthFlows/BrowserSignInLicensing.cs",
+        "dotnet/samples/AuthFlowsDemo/Licensing/MachineLicensing.cs": "dotnet/AuthFlows/MachineLicensing.cs",
+        "dotnet/samples/AuthFlowsDemo/Licensing/SignInLicensing.cs": "dotnet/AuthFlows/SignInLicensing.cs",
+        "dotnet/samples/AuthFlowsDemo/Licensing/UserTokenLicensing.cs": "dotnet/AuthFlows/UserTokenLicensing.cs",
+        "dotnet/samples/ConsumerDemo/Licensing/PlanLicensing.cs": "dotnet/ConsumerDemo/PlanLicensing.cs",
+        "dotnet/samples/ConsumerDemo/Licensing/ILicensing.cs": "dotnet/ConsumerDemo/ILicensing.cs",
+        "dotnet/samples/OfflineActivationSample/OfflineLicensing.cs": "dotnet/OfflineActivationSample/OfflineLicensing.cs",
+        "dotnet/samples/YubiKeySample/YubiKeyLicensing.cs": "dotnet/YubiKeySample/YubiKeyLicensing.cs",
+        "dotnet/samples/YubiKeySample/ILicensing.cs": "dotnet/YubiKeySample/ILicensing.cs",
+        "cpp/samples/basic_example.cpp": "cpp/basic_example.cpp",
+        "cpp/samples/oclavex_demo.cpp": "cpp/oclavex_demo.cpp"
+      }
+    }
+  ]
+}
