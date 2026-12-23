@@ -66,12 +66,15 @@ and exchanges them at the tenant's token endpoint with the password grant:
 that logs the user in first and builds the session afterwards can't start offline: the login fails before the stored
 license is read. Build the session first, let the SDK call `signIn` only when the server asks for a
 user, and a stored license starts the app with no network and no login. The first activation still needs the
-network and the login. Don't log in before `AccessLicenseAsync()`.
+network and the login. Don't log in before `AccessLicenseAsync()`, unless several people use the device.
 
 **Several people on one device.** The stored license is read before anyone signs in. If the app doesn't name the
-user, the next person who starts it gets the first person's license and uses their seat. Call `UseSignedInUser(userId)`
-once the app knows who is using it, or `ReleaseSessionAsync()` when that person signs out. This holds for browser
-sign-in too.
+user, the next person who starts it gets the first person's license and uses their seat. On such a
+device, log each person in once before the first activation, call `UseSignedInUser(userId)` on the builder, and store the
+id. Later starts pass the stored id and need no login, so they work offline too. If the app can't do that, call `ReleaseSessionAsync()` when the person signs out and
+check its result: offline it fails, and the license stays for the next person. A license stored without a name stays
+under no name when the app names the user later: release it first. This holds for browser sign-in too, and for an
+activation code sent with a user's token, which `Build()` doesn't check.
 
 ## Browser sign-in
 
