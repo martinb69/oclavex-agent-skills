@@ -81,8 +81,9 @@ When the network is gone, `AccessLicenseAsync()` serves the stored license, or f
 
 ## Release the seat
 
-`ReleaseSessionAsync()` on the license session gives the seat back. It sends the usage the session still holds
-first, so no `FlushAsync()` is needed before it. That upload is best effort and limited to a few seconds: if it fails, the SDK logs a Warning, still gives the seat back, and the
+`ReleaseSessionAsync()` on the license session releases the license on this device. It does not always free the seat
+at once ([below](#when-the-seat-is-free-again)). It sends the usage the session still holds
+first, so no `FlushAsync()` is needed before it. That upload is best effort and limited to a few seconds: if it fails, the SDK logs a Warning, still releases, and the
 records go up with the license's next session when the builder has `UseFileTransactionStore(folder)`; without a
 file store they are lost when the app exits. Release first, then dispose.
 `ActivationCodeLicensing.cs` has `ReleaseAsync()`. The other copied files keep their session private and have no
@@ -93,12 +94,12 @@ release method, so add one that calls `ReleaseSessionAsync()` on the session (`_
   the license releases nothing;
 - when the customer moves the license to another device ("deactivate" in the app's menu).
 
-Call it only when the activation succeeded, and **check what it answers** before telling the user the seat is free.
+Call it only when the activation succeeded, and **check what it answers** before telling the user anything about the seat.
 The result is an `IResult<bool>`:
 
 | The result | Means | The app says |
 |---|---|---|
-| `IsSuccess` and `Value` true | The server released the seat | "Seat released." |
+| `IsSuccess` and `Value` true | The server accepted the release; the seat may still be counted | "License released." |
 | `IsSuccess` and `Value` false | This process never used the license, so nothing was sent and the seat may still be held | Nothing about the seat (a failed activation ends up here) |
 | not `IsSuccess` | The seat is still held, for example the server was unreachable, or `sdk.release_not_possible_here` | The reason, and where to free it: **Activations → Release seat…** |
 
@@ -107,7 +108,7 @@ This is for the `ActivationCodeLicensing.cs` copy, which has `Reason`; the other
 ```csharp
 var released = await licensing.ReleaseAsync();
 if (released is { IsSuccess: true, Value: true })
-    Console.WriteLine("Seat released.");
+    Console.WriteLine("License released.");
 else if (!released.IsSuccess)
     Console.WriteLine($"The seat is still held: {ActivationCodeLicensing.Reason(released.Exception, released.ErrorMessage)}. " +
                       "Free it in the portal under Activations, Release seat.");
@@ -115,6 +116,20 @@ else if (!released.IsSuccess)
 
 Put the release at the end of a successful run, not in a `finally` that also runs after a failed activation, and don't
 invent a setting to decide when to release.
+
+### When the seat is free again
+
+A copy of the license file can keep working offline, so the server keeps the seat counted for as long as that copy
+could:
+
+| The license | After a release, the seat is free |
+|---|---|
+| has a lease time | when the lease would have ended |
+| has no lease time, or the seat is borrowed | once the operator frees it under **Activations**, or the customer resets the device |
+
+Until then the same device can activate again on the seat it left. So a test run on one machine can activate, release
+and activate again with one seat, while another machine may find every seat in use. Never tell the user that the seat
+is free because the release succeeded.
 
 If the seat holder is gone (a test machine, a deleted VM), the operator frees it in the portal under
 **Activations**; that's the `oclavex-portal-setup` skill. Two clients on one PC (a REST script and the SDK) are two
@@ -138,7 +153,8 @@ Turn on the SDK's logging at **Warning** and above (`UseLoggerFactory` on the bu
 
 1. Build for Sandbox (Debug), with a test code from user secrets or `OCLAVEX_ACTIVATION_CODE`.
 2. Run, and show the user the status, session id, lease and the features the license grants.
-3. Release the session. Tell the user the seat is free again.
+3. Release the session. Tell the user the license is released, and
+   [when the seat is free again](#when-the-seat-is-free-again).
 
 If activation fails, read the error table in [SKILL.md](SKILL.md#errors) before changing code: most first-run
 failures are portal settings (product still Draft, security level, seats).

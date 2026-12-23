@@ -22,7 +22,7 @@ Read the part a step needs before you write code for it; don't load them all.
 - **Copy the samples, don't invent the API.** `code/` holds the SDK samples' licensing files for this SDK version.
   Copy the one that fits, adapt its namespace, and keep its calls. If a name in this skill and in `code/` differ,
   `code/` is right.
-- **Every test run gives its seat back.** A test activation takes one of the entitlement's seats. After a run,
+- **Every test run releases its license.** A test activation takes one of the entitlement's seats. After a run,
   release the session ([activation.md](activation.md#release-the-seat)).
 
 ## Steps
