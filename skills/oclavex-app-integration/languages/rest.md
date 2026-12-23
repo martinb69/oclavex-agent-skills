@@ -24,17 +24,33 @@ reach the license server. Check the connection and try again.", never a stack tr
 | session | `Authorization: Bearer <license token>` (the token the activation returned) | renew, release, plans, usage, ratings, feedback |
 | user | `Authorization: Bearer <user access token>` | activation as a signed-in user |
 
+## A new `X-Answer-Nonce` on every call that decides something
+
+Activate, renew, borrow, consume, preview and the usage reads need the header `X-Answer-Nonce`: a new random value of 22
+to 128 letters, digits, `-` or `_` (Python: `secrets.token_urlsafe(32)`). Without it the server answers `400
+validation.failed`, and nothing is activated or charged. Send a new value on every request, a retry included.
+
+The server signs the value into its answer, so a recorded answer can't be played back to the app. Refuse a `200` whose
+value isn't the one just sent:
+
+- **A license** carries it in the token's `nonce` claim. Compare it when the token arrives; a token read back from the
+  cache has no request to compare with.
+- **A usage answer** carries it in `signedAnswer`, a JWT signed with the same key as the license. Verify the signature,
+  then compare its claims with the request: `nonce`, `sid` (the session), `call` (`consume`, `preview`, `usage` or
+  `status`) and `metric`, plus `amount` for a consume or preview and `idk` for a consume with an `Idempotency-Key`.
+  Read the usage from its `answer` claim.
+
 ## Activate, verify, renew, release
 
 1. **Activate:** `POST activations/license` (anonymous) with a JSON `LicenseRequestDto`: `activationCode` and a
-   stable device `fingerprint` (hash it on the device; never send raw hardware identifiers). The answer's
-   `licenseToken` is the license.
+   stable device `fingerprint` (hash it on the device; never send raw hardware identifiers), and a new `X-Answer-Nonce`
+   header. The answer's `licenseToken` is the license.
    - Try: the same call with the try code as `activationCode` and `tryMode: true`; a fingerprint is required.
    - Email: the same call with `email`; the server answers `409 operation.pending` until the emailed link is
      clicked.
 2. **Verify the token** before using it. It is an RS256 JWT. Its signing key is named by the header's **`kid`**, the same id
    as the payload's `key_id` claim (a token issued before the header carried it has only the claim). Look that id up in the pinned keys (base64 PKCS#1 `RSAPublicKey`);
-   refuse the token if the id isn't pinned or the signature fails. Check `nbf`, `exp` and, when present,
+   refuse the token if the id isn't pinned or the signature fails. On a token that just arrived, compare `nonce` with the value sent. Check `nbf`, `exp` and, when present,
    `lease_exp`; past `exp` the license still works until `grace_exp`, when the token has one. A license with no end (a perpetual
    one, the default order) carries `exp` and `lease_exp` 253402300799,
    which is 9999-12-31T23:59:59Z. Read it as "no end date", and never format it with a platform time function:
@@ -48,7 +64,7 @@ reach the license server. Check the connection and try again.", never a stack tr
 3. **Cache** the token in the user's app data and verify it again at every start; activate again when it no longer
    verifies or its lease has run out.
 4. **Renew:** `POST activations/renew` (session) before `lease_exp`, with the device fingerprint in the
-   `X-Device-Fingerprint` header; the answer replaces the token, and only the latest token renews. A 401 means
+   `X-Device-Fingerprint` header and a new `X-Answer-Nonce`; the answer replaces the token, and only the latest token renews. A 401 means
    activate again: a token past its `lease_exp` (`license.session_token_rejected`), an older token
    (`license.token_superseded`: a renewal or another activation of the session issued a newer one) or another
    device's fingerprint (`license.device_mismatch`).
@@ -71,6 +87,8 @@ After an applied change, renew or activate again: the new token carries the new 
 
 ## Usage
 
+Each of these calls needs a new `X-Answer-Nonce`.
+
 | Call | Path |
 |---|---|
 | Consume (counts) | `POST usage/metrics/{metric}/consume` with `{ "amount": <n> }` and an `Idempotency-Key` header |
@@ -80,7 +98,7 @@ After an applied change, renew or activate again: the new token carries the new 
 - `{sessionId}` is the license token's **`jti`** claim: the activation answer has no `sessionId` key and the token has
   no `sid` claim.
 - The idempotency key is the **`Idempotency-Key` header**. Generate one per usage (a GUID), keep it when the answer
-  didn't arrive, and send the same key on the retry, so the usage counts once.
+  didn't arrive, and send the same key on the retry with a new `X-Answer-Nonce`, so the usage counts once.
 - A metric the entitlement does not track answers `404` with the code `license.metric_not_tracked`, on the status read
   as well as on a consume.
 - A quota refusal is not an HTTP error: the answer is a usage status whose policy blocks. Treat a blocking policy

@@ -6,6 +6,8 @@ The `oclavex` plugin and its skills. The plugin has its own version, apart from 
 
 - Releasing a license is described as the server does it now: the seat stays counted while a copy of the license file
   could still work offline, and `POST activations/release` answers `200` with `seatFreed` and `seatFreesAt`.
+- The REST page sends the `X-Answer-Nonce` header the server now requires on activations, renewals, borrows and usage
+  calls, and says how to check the signed answer.
 
 ## 0.1.0
 
