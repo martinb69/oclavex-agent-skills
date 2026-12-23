@@ -61,11 +61,17 @@ and exchanges them at the tenant's token endpoint with the password grant:
   around it as well as around the activation, and show a plain message such as "Can't reach the license server.
   Check the connection and try again.", never a stack trace.
 
-**Offline start.** The license store is keyed on the activation code and the app info, not on a user token. An app
+**Offline start.** The license store is keyed on the activation code, the app info and, when the app names one with
+`UseSignedInUser`, the user's id; never on a user token. An app
 that logs the user in first and builds the session afterwards can't start offline: the login fails before the stored
 license is read. Build the session first, let the SDK call `signIn` only when the server asks for a
 user, and a stored license starts the app with no network and no login. The first activation still needs the
 network and the login. Don't log in before `AccessLicenseAsync()`.
+
+**Several people on one device.** The stored license is read before anyone signs in. If the app doesn't name the
+user, the next person who starts it gets the first person's license and uses their seat. Call `UseSignedInUser(userId)`
+once the app knows who is using it, or `ReleaseSessionAsync()` when that person signs out. This holds for browser
+sign-in too.
 
 ## Browser sign-in
 
@@ -82,6 +88,11 @@ The app passes an `IAuthenticationProvider` that returns the user's token. With 
 license assigned to the signed-in user (`UseInteractiveUserActivation()`). A user with more than one license sends
 the key of the license to use as the code; the license's page in the user portal shows the key. **An activation code sent with interactive
 activation is refused with `403 license.forbidden_by_policy`**, because this mode reads the value as a license key.
+
+**The user id.** `UseSignedInUser(userId)` keeps the license on disk under that person, so the next person on the device
+activates their own. Pass an id that stays the same for the person, such as the token's `sub` claim, and store it with the
+sign-in so an offline start can pass it too. Without it, `Build()` throws when the app uses the user's own license
+(`UseInteractiveUserActivation()`) with `UseLicenseStoreBuilder()`. Build a new client when another person signs in.
 
 **The token step.** The `IAuthenticationProvider` returns a token the app already holds. From the app's own login
 screen, get it with the password grant described under [Sign-in callback](#sign-in-callback), then return it from

@@ -100,8 +100,9 @@ public sealed class YubiKeyLicensing : ILicensing
     }
 
     // 3. Unbind. A seat belongs to the key's fingerprint, and only this YubiKey can present it, so the seat is released
-    //    first, while the key is still there; removing the key first would leave the seat taken for good. Releasing
-    //    frees the seat on the server; removing the key is what makes any copy of the license useless.
+    //    first, while the key is still there; removing the key first would leave the seat taken for good. A release
+    //    does not always free the seat at once (the result's Detail says when it does); removing the key is what makes
+    //    any copy of the license useless.
     public async Task<LicensingResult> UnbindAsync(string tenantUrl, string activationCode,
         IReadOnlyDictionary<string, string> signingKeys)
     {
@@ -141,9 +142,17 @@ public sealed class YubiKeyLicensing : ILicensing
         await ForgetLicenseAsync();
         var removed = RemoveKey();
         return removed.Succeeded || removed.Problem == LicensingProblem.NothingBound
-            ? new(LicensingProblem.None)
-            : removed with { Detail = $"The seat was released, but the key was not removed: {removed.Detail}" };
+            ? new(LicensingProblem.None, SeatStillHeld(released.Value))
+            : removed with { Detail = $"The license was released, but the key was not removed: {removed.Detail}" };
     }
+
+    // What to tell the person when the released license's seat is still in use; null when it is free.
+    private static string? SeatStillHeld(LicenseReleaseDto? release) => release switch
+    {
+        { SeatFreed: false, SeatFreesAt: { } at } => $"Its seat stays in use until {at.ToLocalTime():g}, when the license's lease ends.",
+        { SeatFreed: false } => "Its seat stays in use until you release it in the Oclavex portal: Activations, then Release seat.",
+        _ => null,
+    };
 
     // 4. Activate offline, for a PC that never goes online: the license travels as two files instead of a request.
     //

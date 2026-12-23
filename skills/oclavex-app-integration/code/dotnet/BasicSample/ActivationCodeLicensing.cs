@@ -1,3 +1,4 @@
+using Revenusion.Oclavex.Client;
 using Revenusion.Oclavex.Client.LicenseConsumer;
 using Revenusion.Oclavex.Client.LicenseConsumer.Services.Store;
 using Revenusion.Oclavex.Client.LicenseConsumer.Shared;
@@ -71,11 +72,11 @@ public sealed class ActivationCodeLicensing : IAsyncDisposable
     public static string? Reason(Exception? exception, string? errorMessage) =>
         exception is ApiProblemDetailsException { ProblemDetails.Detail: { Length: > 0 } detail } ? detail : errorMessage;
 
-    // Frees the device's seat on the server and removes the stored license, for example when the user moves the license
+    // Releases the license on the server (the result says when its seat frees) and removes the stored license, for example when the user moves the license
     // to another computer. The next ActivateAsync then activates online again.
-    public Task<IResult<bool>> ReleaseAsync() => _session.ReleaseSessionAsync();
+    public Task<IResult<LicenseReleaseDto?>> ReleaseAsync() => _session.ReleaseSessionAsync();
 
     // Stops the session's background work and sends the usage it still holds. The seat stays held and the license stays
-    // on disk, so the next start is licensed from that copy, offline too. Call ReleaseAsync first to free the seat.
+    // on disk, so the next start is licensed from that copy, offline too. Call ReleaseAsync first to release the license.
     public ValueTask DisposeAsync() => _session.DisposeAsync();
 }
