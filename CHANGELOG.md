@@ -2,6 +2,11 @@
 
 The `oclavex` plugin and its skills. The plugin has its own version, apart from the SDKs it covers.
 
+## Unreleased
+
+- Releasing a license is described as the server does it now: the seat stays counted while a copy of the license file
+  could still work offline, and `POST activations/release` answers `200` with `seatFreed` and `seatFreesAt`.
+
 ## 0.1.0
 
 - The plugin moved out of the .NET SDK repository into this one, with its history. It now carries its own version;

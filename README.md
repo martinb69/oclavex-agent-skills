@@ -6,7 +6,7 @@ demand, so any agent that supports the format can use them.
 
 | Skill | For | What it does |
 |---|---|---|
-| `oclavex-app-integration` | The developer of the app you sell | Stores your tenant's values per environment, picks the activation flow, writes the licensing code into your app (activation, plans, metering, ratings and feedback, offline, YubiKey), runs it once against your sandbox tenant and gives the seat back. |
+| `oclavex-app-integration` | The developer of the app you sell | Stores your tenant's values per environment, picks the activation flow, writes the licensing code into your app (activation, plans, metering, ratings and feedback, offline, YubiKey), runs it once against your sandbox tenant and releases the license. |
 | `oclavex-portal-setup` | Whoever sets up what you sell | Guides you click by click through the Oclavex Provision Portal: products, plans, offers, entitlements, activation codes, trials, add-ons, quotas, rating campaigns, and the portal's refusals. |
 
 ```

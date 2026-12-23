@@ -23,9 +23,10 @@ var checkedNow = await licensing.CheckAsync();   // before a licensed feature: i
   message, and `Detail`, the server's or the key's explanation.
 - **The vendor name** (`"Your Company"`) labels the key on the YubiKey: use the company or product name, and never
   change it in a release. Another name means another key, and another seat.
-- **Unbind before removing the key.** `UnbindAsync(tenantUrl, activationCode, signingKeys)` releases the seat first,
-  then removes the key. Only the key can release its seat, so removing the key alone leaves the seat taken until the
-  operator uses the portal's Release seat, or until the lease ends when the license has one.
+- **Unbind before removing the key.** `UnbindAsync(tenantUrl, activationCode, signingKeys)` releases the license first,
+  then removes the key. With a lease time the seat frees when the lease ends; without one the operator uses the
+  portal's Release seat ([when the seat is free again](activation.md#when-the-seat-is-free-again)). Removing the key
+  alone releases nothing: only the key can.
 - **Touch.** `new YubiKeyOptions { TouchPolicy = YubiKeyTouchPolicy.Always }` makes the key sign only after a touch
   (within 15 seconds). The policy is fixed when the key is created: changing it means unbinding and creating the key
   again.

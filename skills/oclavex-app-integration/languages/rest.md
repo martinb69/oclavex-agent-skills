@@ -52,11 +52,12 @@ reach the license server. Check the connection and try again.", never a stack tr
    activate again: a token past its `lease_exp` (`license.session_token_rejected`), an older token
    (`license.token_superseded`: a renewal or another activation of the session issued a newer one) or another
    device's fingerprint (`license.device_mismatch`).
-5. **Release:** `POST activations/release` (session) gives the seat back: `204` on success. Call it at the end of every
-   test run that activated, and say the seat is free only on the `204` or on `409 license.no_active_session` (the
-   session had already ended): any other answer means the seat is still held (offer the operator's
-   **Activations → Release seat…**). Don't print "Seat released." after a failed or offline
-   activation.
+5. **Release:** `POST activations/release` (session) ends the license token: `200` with `{ "seatFreed": bool,
+   "seatFreesAt": instant or null }`. Call it at the end of every test run that activated. Say the seat is free only
+   when `seatFreed` is true. When it is false, the seat frees by itself at `seatFreesAt`, the end of the lease; with
+   `null` it stays in use until the operator's **Activations → Release seat…** or the customer resets the device.
+   Until then the same device can activate again on it. `409 license.no_active_session` means the session had already
+   ended and says nothing about the seat; any other answer means the release did not happen.
 
 ## Plans
 
