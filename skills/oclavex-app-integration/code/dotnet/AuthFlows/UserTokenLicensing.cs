@@ -16,9 +16,10 @@ namespace AuthFlowsDemo;
 // Builder(...).BuildSession(), then AccessLicenseAsync() on the session it returns.
 public static class UserTokenLicensing
 {
-    // signingKeys maps each key id to its public key.
+    // signingKeys maps each key id to its public key. userId is what your app knows the user by, such as the sub claim of
+    // the token. Remember it with the user's sign-in, so the app has it when it starts offline.
     public static LicenseClientBuilder Builder(string tenantUrl, IReadOnlyDictionary<string, string> signingKeys, string? activationCode,
-        IAuthenticationProvider user)
+        string userId, IAuthenticationProvider user)
     {
         // The license is checked against your Oclavex account's public keys, so a license Oclavex did not sign is
         // refused. Here the keys come from the settings AuthFlowsDemo.ProvisionSetup saved. Your own app builds them
@@ -28,6 +29,8 @@ public static class UserTokenLicensing
             .UseNodeId(DeviceNodeId.Create())
             // Keeps the license on disk in the user's app data, so the app starts licensed offline until its lease ends.
             .UseLicenseStoreBuilder()
+            // The license is this user's: another person who signs in on the same device gets their own.
+            .UseSignedInUser(userId)
             .UseOclavexHttpClient(OclavexClientFactory.Create(tenantUrl, user));
 
         return string.IsNullOrEmpty(activationCode)
