@@ -156,7 +156,7 @@ public sealed class OfflineLicensing : IAsyncDisposable
     public async Task<int> ExportUsageAsync(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        var exporter = new LicenseZipFileExporter(path, _store, Client);
+        var exporter = new LicenseZipFileExporter(path, Client);
         await exporter.ExportAsync();
         // The exporter has moved the usage still buffered in memory into the log; the export leaves the log as it is.
         return await CountedExportsAsync();
