@@ -57,6 +57,9 @@ value isn't the one just sent:
      Parse the string first. A feature is on when its entry exists with `enable: true`, has no `deny: true`, and its
      own `exp` (an ISO 8601 time), if any, hasn't passed; for a switch, `val` is `"true"` or `"false"` as text, and a
      metered feature may have no `val`.
+   - **A feature code can appear more than once** while a promotion, a trial plan or an add-on with an end date runs. The first
+     entry whose `exp` hasn't passed counts, and the later ones are ignored. In `usage_limits` such a metric has a list instead of
+     a number, `[{"max": 1000, "exp": "…"}, {"max": 100}]`, read the same way; an entry without `max` sets no limit.
    - **The dates are Unix seconds, and two values are not dates: `0` means "none", and `253402300799`
      (9999-12-31T23:59:59Z) means "never ends".** `nbf`, `exp`, `trial_exp` and `grace_exp` are in every token, so test
      the value, not whether the claim is there. A perpetual license, the default order, has `exp` 253402300799 and
