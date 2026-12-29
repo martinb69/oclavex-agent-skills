@@ -1,8 +1,10 @@
 # C and C++
 
-The C library (`liboclavex`, a 0.x preview) is **not available for public download yet**. Don't search for it. With access to the
-SDK repository, build it as `cpp/README.md` there says. Without, tell the user so, and offer the REST calls ([rest.md](rest.md))
-for the whole integration instead. `oclavex.h` is a plain C header (`stdint.h`, `extern "C"`), usable from C
+The C library (`liboclavex`, a 0.x preview) is **not available for public download yet**, so don't search for one. Build it from a
+checkout of the SDK repository, as `cpp/README.md` there says: look for the checkout beside the app (it has the folders `cpp/`
+and `dotnet/capi/`), then ask the user where theirs is. A user without access to it can't use the C library yet: say so, and
+let them choose to wait or to use REST ([rest.md](rest.md)). Don't write your own REST client in C or C++ unless they
+choose it. `oclavex.h` is a plain C header (`stdint.h`, `extern "C"`), usable from C
 and from any C++ version. The header-only RAII wrapper `oclavex.hpp` over the same calls needs **C++17**; on an older
 C++ standard, call the C functions directly. The examples are in `code/cpp/` (`basic_example.cpp`,
 `oclavex_demo.cpp`); they use the wrapper. The library is built for `linux-x64` and `win-x64`.

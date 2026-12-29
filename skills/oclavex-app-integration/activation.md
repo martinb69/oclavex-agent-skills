@@ -78,8 +78,9 @@ When the network is gone, `AccessLicenseAsync()` serves the stored license, or f
   80% of the lease when that comes first, and on a subscription's renewal date. A check-in renews the lease and brings
   what changed since: a plan change, the end of a trial, a block. A missed check-in stops nothing until the lease ends.
 - **A definite no stops the license**, even with a lease that still runs: the license is blocked, ended, on hold or moved to
-  another device. The next `AccessLicenseAsync()` fails; show `Reason(...)`, the server's own sentence. The SDK
-  brings the license back by itself when a hold is lifted.
+  another device. The next `AccessLicenseAsync()` fails; show `Reason(...)`, the server's own sentence. When a hold
+  is lifted, the SDK brings the license back by itself within its `LicenseRefreshInterval` (5 minutes by default; a restart
+  doesn't shorten it). `Session.RefreshLicenseAsync()` asks at once.
 - **Warn before an offline device stops.** When `license.LicenseValidation.LeaseStatus` is `Stale` and
   `LicenseValidation.LicensePeriod.OfflineDaysLeft` is 14 or less, show "Connect to the internet by …" with
   `LicensePeriod.OfflineUseEndsAt`. `OfflineDaysLeft` is null when the license never stops offline.
