@@ -10,6 +10,8 @@ The `oclavex` plugin and its skills. The plugin has its own version, apart from 
 - Releasing in .NET: the result is a `LicenseReleaseDto`, with when the seat frees. The old snippet didn't compile.
 - New text on check-ins, the lease and offline time, on promotions and promo codes, and on the license key that an order
   from an offer already has.
+- The metering page says which figure to show a customer: `Allowance`, not `Limit`. The feedback page lists every reply address
+  in the order Oclavex uses.
 - Portal labels follow the portal: Seats, Maximum number of device activations, Floating license, Meters and credits.
 - The sample copies are those of the .NET SDK `0.1.0-beta.3`, the version on nuget.org.
 - The C library is not described as downloadable any more. The offline page says that a request file carries the computer's name.
