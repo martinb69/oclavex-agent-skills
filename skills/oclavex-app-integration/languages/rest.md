@@ -21,7 +21,7 @@ reach the license server. Check the connection and try again.", never a stack tr
 | Kind | Header | Used by |
 |---|---|---|
 | anonymous | none | activation with a code, tries, activation email |
-| session | `Authorization: Bearer <license token>` (the token the activation returned) | renew, release, plans, usage, ratings, feedback |
+| session | `Authorization: Bearer <license token>` (the token the activation returned) | renew, borrow, release, plans, usage, ratings, feedback |
 | user | `Authorization: Bearer <user access token>` | activation as a signed-in user |
 
 ## A new `X-Answer-Nonce` on every call that decides something
@@ -50,25 +50,38 @@ value isn't the one just sent:
      clicked.
 2. **Verify the token** before using it. It is an RS256 JWT. Its signing key is named by the header's **`kid`**, the same id
    as the payload's `key_id` claim (a token issued before the header carried it has only the claim). Look that id up in the pinned keys (base64 PKCS#1 `RSAPublicKey`);
-   refuse the token if the id isn't pinned or the signature fails. On a token that just arrived, compare `nonce` with the value sent. Check `nbf`, `exp` and, when present,
-   `lease_exp`; past `exp` the license still works until `grace_exp`, when the token has one. A license with no end (a perpetual
-   one, the default order) carries `exp` and `lease_exp` 253402300799,
-   which is 9999-12-31T23:59:59Z. Read it as "no end date", and never format it with a platform time function:
-   Python's `time.gmtime` raises `OSError` on it on Windows. Claims the app reads: `lic` (license model, for example `perpetual` or `trial`), `features`,
+   refuse the token if the id isn't pinned or the signature fails. On a token that just arrived, compare `nonce` with the value sent. Then check the dates, as below. Claims the app reads: `lic` (license model, for example `perpetual` or `trial`), `features`,
    `usage_limits`, `products`, `trial_exp`, `max_ver`, `environment`, `notice`.
    - **`features`, `usage_limits` and `products` are strings**, not arrays: JSON text. `features` holds an array of
      `{"code", "val", "enable"}` objects, for example `"[{\"code\":\"export\",\"val\":\"true\",\"enable\":true}]"`.
      Parse the string first. A feature is on when its entry exists with `enable: true`, has no `deny: true`, and its
      own `exp` (an ISO 8601 time), if any, hasn't passed; for a switch, `val` is `"true"` or `"false"` as text, and a
      metered feature may have no `val`.
+   - **A feature code can appear more than once** while a promotion, a trial plan or an add-on with an end date runs. The first
+     entry whose `exp` hasn't passed counts, and the later ones are ignored. In `usage_limits` such a metric has a list instead of
+     a number, `[{"max": 1000, "exp": "…"}, {"max": 100}]`, read the same way; an entry without `max` sets no limit.
+   - **The dates are Unix seconds, and two values are not dates: `0` means "none", and `253402300799`
+     (9999-12-31T23:59:59Z) means "never ends".** `nbf`, `exp`, `trial_exp` and `grace_exp` are in every token, so test
+     the value, not whether the claim is there. A perpetual license, the default order, has `exp` 253402300799 and
+     `grace_exp` 0. Check in this order:
+     1. Not started: `nbf` is above 0 and `now` is before it (allow 5 minutes for the clock).
+     2. Not ended: `now <= exp`. **Look at `grace_exp` only when `exp` has passed:** the license then still works while
+        `now < grace_exp`. Never use `grace_exp` in place of `exp`: with no grace period it is 0, and the app would refuse
+        a valid license. A subscription may also carry `offline_exp`: past `exp` it works while `now < offline_exp`.
+     3. Whatever 1 and 2 say, stop when `lease_exp`, or `offline_exp` when the token has it, has passed, until a renewal succeeds.
+
+     Never format 253402300799 with a platform time function: Python's `time.gmtime` raises `OSError` on it on Windows.
 3. **Cache** the token in the user's app data and verify it again at every start; activate again when it no longer
    verifies or its lease has run out.
-4. **Renew:** `POST activations/renew` (session) before `lease_exp`, with the device fingerprint in the
+4. **Renew:** `POST activations/renew` (session) before `lease_exp`, and when `checkin_at` has passed, with the device fingerprint in the
    `X-Device-Fingerprint` header and a new `X-Answer-Nonce`; the answer replaces the token, and only the latest token renews. A 401 means
    activate again: a token past its `lease_exp` (`license.session_token_rejected`), an older token
    (`license.token_superseded`: a renewal or another activation of the session issued a newer one) or another
    device's fingerprint (`license.device_mismatch`).
-5. **Release:** `POST activations/release` (session) ends the license token: `200` with `{ "seatFreed": bool,
+5. **Borrow**, to work offline for longer when the license allows it: `POST activations/borrow` (session) with
+   `{ "duration": "P2D" }` (ISO 8601), the `X-Device-Fingerprint` header and a new `X-Answer-Nonce`. The answer replaces the
+   token, as after a renewal. `403 license.forbidden_by_policy`: this license doesn't allow it.
+6. **Release:** `POST activations/release` (session) ends the license token: `200` with `{ "seatFreed": bool,
    "seatFreesAt": instant or null }`. Call it at the end of every test run that activated. Say the seat is free only
    when `seatFreed` is true. When it is false, the seat frees by itself at `seatFreesAt`, the end of the lease; with
    `null` it stays in use until the operator's **Activations → Release seat…** or the customer resets the device.
@@ -83,7 +96,9 @@ value isn't the one just sent:
 | Request a plan change | `POST consumer/me/plan-change-requests` with `{ "requestedPlanName": "…" }` |
 | List requests | `GET consumer/me/plan-change-requests` |
 
-After an applied change, renew or activate again: the new token carries the new plan's values.
+After an applied change, renew or activate again: the new token carries the new plan's values. A request that waited for
+approval changes nothing in the app by itself: when the app shows the plan, list the requests too, and renew once when one
+is approved (`applied` is true) with a `reviewedAt` later than the token's `iat`.
 
 ## Usage
 

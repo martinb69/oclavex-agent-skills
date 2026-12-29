@@ -50,9 +50,14 @@ await client.FlushAsync(); // send now instead of later
 
 ## Show the usage
 
-`Session.AssetConsumption.GetUsageStatusAsync(session, metric)` returns `AssetMeteredUsageStatusDto`: used, limit,
-tier, policy and when the period resets. A metric the license doesn't track fails with `ErrorCodeName`
-`license.metric_not_tracked`. The limit already includes any add-on grant, after a refresh.
+`Session.AssetConsumption.GetUsageStatusAsync(session, metric)` returns `AssetMeteredUsageStatusDto`: used
+(`CurrentValue`), `Allowance`, the current tier and its policy, and when the period resets (`PeriodResetAt`).
+
+- **Show "used of `Allowance`".** `Allowance` is where Oclavex refuses the use or counts it as overage. It is null when there is
+  no such point: then show only what was used. `Limit` is only the end of the tier the usage is in now: on a plan that warns
+  at 16 of 20, `Limit` is 16 until the warning starts.
+- Both already include any add-on grant, after a refresh.
+- A metric the license doesn't track fails with `ErrorCodeName` `license.metric_not_tracked`.
 
 ## C and C++
 

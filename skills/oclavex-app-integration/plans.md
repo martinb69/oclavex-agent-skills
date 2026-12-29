@@ -39,8 +39,26 @@ Starter unless they choose another plan.
 ## Plan changes
 
 The entitlement's policy decides what a request does: applied at once, or held until the vendor approves it under
-**Plan requests** in the portal. After an applied change, or when the app sees that a waiting request was
-approved, call the refresh.
+**Plan requests** in the portal. After a change that was applied at once, call the refresh.
+
+**A waiting request needs code of its own, or the customer pays for a plan the app doesn't give.** `GetPlanAsync()` asks the
+server, so after the approval it names the new plan at once, while the features still come from the license stored on the
+device. A restart changes nothing. Without a refresh the new values arrive at the next check-in, up to 30 days later on a
+new entitlement. So wherever the app shows the plan (at start, and on the plan screen), also call
+`ListPlanChangeRequestsAsync()`, and refresh **once** when a request has `Applied` true and a `ReviewedAt` later than the
+license's `LicenseValidation.LicensePeriod.IssuedAt`:
+
+```csharp
+var requests = await session.Plans.ListPlanChangeRequestsAsync();
+if (requests.Value?.Any(request => request.Applied && request.ReviewedAt > license.LicenseValidation.LicensePeriod.IssuedAt) == true)
+{
+    await session.RefreshLicenseAsync();
+    license = (await session.AccessLicenseAsync()).Value ?? license;
+}
+```
+
+Don't refresh at every start: a refresh activates again, so it needs the network and may ask the user to sign in. A comment in
+`PlanLicensing.cs` says that renewals keep the old plan's values; that is out of date.
 
 Oclavex refuses a change to the plan the entitlement is already on (during a trial: the plan the trial returns
 to), and a second request while one is waiting. Show the server's reason from the exception.

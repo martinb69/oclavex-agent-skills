@@ -1,7 +1,10 @@
 # C and C++
 
-The C library (`liboclavex`, a 0.x preview) ships prebuilt for `linux-x64` and `win-x64` on each GitHub Release from
-`0.1.0-beta` onward; to build from source instead, follow `cpp/README.md` in the SDK repository. `oclavex.h` is a plain C header (`stdint.h`, `extern "C"`), usable from C
+The C library (`liboclavex`, a 0.x preview) is **not available for public download yet**, so don't search for one. Build it from a
+checkout of the SDK repository, as `cpp/README.md` there says: look for the checkout beside the app (it has the folders `cpp/`
+and `dotnet/capi/`), then ask the user where theirs is. A user without access to it can't use the C library yet: say so, and
+let them choose to wait or to use REST ([rest.md](rest.md)). Don't write your own REST client in C or C++ unless they
+choose it. `oclavex.h` is a plain C header (`stdint.h`, `extern "C"`), usable from C
 and from any C++ version. The header-only RAII wrapper `oclavex.hpp` over the same calls needs **C++17**; on an older
 C++ standard, call the C functions directly. The examples are in `code/cpp/` (`basic_example.cpp`,
 `oclavex_demo.cpp`); they use the wrapper. The library is built for `linux-x64` and `win-x64`.
@@ -81,6 +84,7 @@ endif()
    `OCLAVEX_E_NETWORK`, `OCLAVEX_E_TIMEOUT` or `OCLAVEX_E_SERVER_UNAVAILABLE`, retry the same usage with that key.
    `OCLAVEX_E_SERVER_REJECTED` is a refusal: don't do the work. See [../metering.md](../metering.md).
 10. `oclavex_refresh_license` after a plan change; `oclavex_release_session` to release the license (after every
-    test run; [when the seat is free again](../activation.md#when-the-seat-is-free-again)); `oclavex_client_destroy` on exit, which flushes usage. A license imported from an offline response
+    test run). It returns a status only, so don't tell the user that the seat is free: say
+    [when it will be](../activation.md#when-the-seat-is-free-again); `oclavex_client_destroy` on exit, which flushes usage. A license imported from an offline response
     file can't give its seat back: the release returns `OCLAVEX_E_RELEASE_NOT_POSSIBLE_HERE`, the license keeps
     working, and the user asks the vendor to free the seat.

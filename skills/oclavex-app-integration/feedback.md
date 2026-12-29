@@ -32,8 +32,8 @@ sends a reply address.
 ## The reply address
 
 Oclavex takes the first reply address it has: the signed-in user's email, then `contactEmail`, then the email the
-activation was confirmed with, then the **entitlement's contact**. The entitlement's contact may be someone other
-than the person who wrote the item (an IT admin, a buyer).
+activation was confirmed with, then the email the activation code was sent to, then the **entitlement's contact**. The last two
+may be someone other than the person who wrote the item (an IT admin, a buyer).
 
 To let the vendor answer the writer, the app **asks for their email address explicitly**, in the feedback form,
 with a short line such as "We'll only use this address to answer your feedback." Leave the field optional and
