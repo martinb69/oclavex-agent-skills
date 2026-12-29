@@ -39,6 +39,7 @@ const char* model_name(oclavex_license_model_t model) {
         case OCLAVEX_MODEL_TRIAL: return "trial";
         case OCLAVEX_MODEL_PERPETUAL: return "perpetual";
         case OCLAVEX_MODEL_SUBSCRIPTION: return "subscription";
+        case OCLAVEX_MODEL_TRY: return "try";
         default: return "invalid";
     }
 }

@@ -1,7 +1,6 @@
 # From a new product to an activation code
 
-Each step needs the one before it. Most refusals come from a skipped publish step, and the portal's "Getting
-started" checklist leaves several of them out.
+Each step needs the one before it. Most refusals come from a skipped publish step.
 
 1. **Product.** Catalog → Products → New. The product code is permanent; pick it with care. A version is part of
    the product (for example `1.0.0`).
@@ -23,13 +22,16 @@ started" checklist leaves several of them out.
    field. Neither level lets an app activate with a code alone; such an app needs **Anonymous**
    ([licensing-rules.md](licensing-rules.md)). Then publish the offer from its row menu.
 7. **Order and entitlement.** From the offer, **New order**. The entitlement takes the offer's name, so two
-   entitlements can share a name: tell them apart by **Order ID** and the **Plan** tab. Check **Max Activations**
-   (seats) and **Term** on the order's Overview. **Term** reads **Perpetual** when the order has no subscription, no
+   entitlements can share a name: tell them apart by **Order ID** and the **Plan** tab. Check **Seats**
+   (for example "0 of 3 used") and **Term** on the order's Overview. **Term** reads **Perpetual** when the order has no subscription, no
    trial and no end date, and the license is then perpetual (`"lic": "perpetual"` in the token); there is no separate
-   "Perpetual" switch. **Seat sharing** (Floating or Node-locked) says how seats are shared, not how long the license
-   runs.
-8. **Activation code.** The entitlement's row menu → **Create activation code…**. No code is created with the
-   entitlement. For an app that activates without sign-in, open the **New activation code** dialog's
+   "Perpetual" switch. The **Floating license** switch on the **Rules** tab says how seats are shared, not how long the
+   license runs.
+8. **What the customer activates with.** An order from an offer already has a **license key**, which activates like a code. The
+   order's contact gets it in the mail that says the license is ready (a contact who can use the user portal gets a link
+   instead). So an activation code is needed only for an order made without an offer, for another person, or for a code
+   with a limit or end date of its own: the entitlement's row menu → **Create activation code…**. **Send the code to** is
+   filled in with the contact; a contact who already got the key gets no mail about the new code, so hand it over yourself. For an app that activates without sign-in, open the **New activation code** dialog's
    **Who can redeem the code** and choose **Anyone with the code**; that option is greyed out unless the
    entitlement's security level is Anonymous. Codes are listed under **Licensing →
    Activation codes**, by entitlement name only.
@@ -37,11 +39,11 @@ started" checklist leaves several of them out.
    keys with their key ids, filled in for this tenant. Hand that snippet to the developer, with the environment.
 
 Ask the operator to confirm the result of each step before the next: the status column (Draft, Preview,
-Published), and for step 8 the code in the Activation codes list.
+Published), and for step 8 the code in the Activation codes list, when one was made.
 
 ## Seats
 
-An entitlement's **Max activations** is its number of seats. Each device that activates takes one; activating again
+An entitlement's number of seats is the field **Maximum number of device activations** on its **Rules** tab. Each device that activates takes one; activating again
 from the same device reuses its seat. A developer's test run takes a seat too, so with one seat the next device is
 refused with `409 license.seat_limit_reached`.
 

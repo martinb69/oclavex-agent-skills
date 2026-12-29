@@ -36,7 +36,8 @@ What the file does, and what to keep:
 - `AccessLicenseAsync()` activates on the first call, then validates the license on every call and renews its lease
   on its own. Call it at start-up and whenever the app needs the license. Offline, it serves the stored license while
   `license.LicenseValidation.LeaseStatus` is `Fresh` or `Stale`; at `StaleLockout` the lease has ended and the
-  device has to go online once. A license with no lease time serves offline for as long as it is valid.
+  device has to go online once. A license with no lease time serves offline for as long as it is valid; a subscription stops
+  offline some days after its renewal date (14 on a new entitlement).
   `Unverifiable` means the SDK can't tell how fresh the license is (a missing time stamp, damaged metadata): treat
   it like `StaleLockout`, ask the user to go online once, and call `AccessLicenseAsync()` again.
   A refused offline start has a code: [Offline start and the lease](#offline-start-and-the-lease).
@@ -73,8 +74,15 @@ When the network is gone, `AccessLicenseAsync()` serves the stored license, or f
 
 ## Lease and refresh
 
-- The SDK renews the **lease** before it runs out. A renewal also brings a plan change applied since and the end of
-  a trial.
+- The SDK **checks in** by itself while the app runs: at the entitlement's check-in interval (30 days on a new one), at
+  80% of the lease when that comes first, and on a subscription's renewal date. A check-in renews the lease and brings
+  what changed since: a plan change, the end of a trial, a block. A missed check-in stops nothing until the lease ends.
+- **A definite no stops the license**, even with a lease that still runs: the license is blocked, ended, on hold or moved to
+  another device. The next `AccessLicenseAsync()` fails; show `Reason(...)`, the server's own sentence. The SDK
+  brings the license back by itself when a hold is lifted.
+- **Warn before an offline device stops.** When `license.LicenseValidation.LeaseStatus` is `Stale` and
+  `LicenseValidation.LicensePeriod.OfflineDaysLeft` is 14 or less, show "Connect to the internet by …" with
+  `LicensePeriod.OfflineUseEndsAt`. `OfflineDaysLeft` is null when the license never stops offline.
 - To get **new values** at once (after a plan change, an add-on grant or the end of a trial), call
   `Session.RefreshLicenseAsync()` and then `AccessLicenseAsync()` again. `code/dotnet/ConsumerDemo/PlanLicensing.cs`
   shows it as `RefreshAsync`.
@@ -95,20 +103,30 @@ release method, so add one that calls `ReleaseSessionAsync()` on the session (`_
 - when the customer moves the license to another device ("deactivate" in the app's menu).
 
 Call it only when the activation succeeded, and **check what it answers** before telling the user anything about the seat.
-The result is an `IResult<bool>`:
+The result is an `IResult<LicenseReleaseDto?>`, whose value says whether the seat is free (`SeatFreed`, a `bool?`) and when it
+will be (`SeatFreesAt`):
 
 | The result | Means | The app says |
 |---|---|---|
-| `IsSuccess` and `Value` true | The server accepted the release; the seat may still be counted | "License released." |
-| `IsSuccess` and `Value` false | This process never used the license, so nothing was sent and the seat may still be held | Nothing about the seat (a failed activation ends up here) |
+| `IsSuccess`, `Value.SeatFreed` true | Released, and the seat is free | "License released. The seat is free." |
+| `IsSuccess`, `Value.SeatFreed` false, `Value.SeatFreesAt` set | Released; the seat frees when the lease would have ended | "License released. The seat frees on …" |
+| `IsSuccess`, `Value.SeatFreed` false, no `SeatFreesAt` | Released; the seat stays counted until the vendor frees it | "License released. Ask the vendor to free the seat." |
+| `IsSuccess`, `Value.SeatFreed` null | Released; the server didn't say what the seat does | "License released." |
+| `IsSuccess`, `Value` null | This process never used the license, so nothing was sent and the seat may still be held | Nothing about the seat (a failed activation ends up here) |
 | not `IsSuccess` | The seat is still held, for example the server was unreachable, or `sdk.release_not_possible_here` | The reason, and where to free it: **Activations → Release seat…** |
 
 This is for the `ActivationCodeLicensing.cs` copy, which has `Reason`; the other copies have their own error text.
 
 ```csharp
 var released = await licensing.ReleaseAsync();
-if (released is { IsSuccess: true, Value: true })
-    Console.WriteLine("License released.");
+if (released is { IsSuccess: true, Value: { } seat })
+    Console.WriteLine(seat switch
+    {
+        { SeatFreed: true } => "License released. The seat is free.",
+        { SeatFreed: false, SeatFreesAt: { } at } => $"License released. The seat frees on {at.ToLocalTime():g}.",
+        { SeatFreed: false } => "License released. The seat stays in use until your vendor frees it.",
+        _ => "License released.",
+    });
 else if (!released.IsSuccess)
     Console.WriteLine($"The seat is still held: {ActivationCodeLicensing.Reason(released.Exception, released.ErrorMessage)}. " +
                       "Free it in the portal under Activations, Release seat.");

@@ -31,8 +31,8 @@ Pick the part that matches the task and read it before giving the first step:
 | Task | Read |
 |---|---|
 | A first product to an activation code; seats; handing values to the developer | [publish-order.md](publish-order.md) |
-| How a customer activates (code, sign-in, email, try), trials, plan changes, YubiKey, offline | [licensing-rules.md](licensing-rules.md) |
-| Metered features, quotas and tiers, add-ons and promotions | [metering-and-addons.md](metering-and-addons.md) |
+| How a customer activates (code, sign-in, email, try), trials, plan changes, YubiKey, check-ins and lease, offline | [licensing-rules.md](licensing-rules.md) |
+| Metered features, quotas and tiers, add-ons, promotions and promo codes | [metering-and-addons.md](metering-and-addons.md) |
 | Rating campaigns, reading feedback and ratings | [feedback.md](feedback.md) |
 | A refusal or a confusing screen | the table below, then the part it names |
 

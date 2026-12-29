@@ -4,6 +4,15 @@ The `oclavex` plugin and its skills. The plugin has its own version, apart from 
 
 ## Unreleased
 
+- The REST page says how to read the dates in a license: `0` is "none", and `grace_exp` counts only after `exp`. A client that
+  followed the old sentence refused every license without a grace period. It also names the borrow call.
+- The plans page says how an app picks up a plan change that waited for approval.
+- Releasing in .NET: the result is a `LicenseReleaseDto`, with when the seat frees. The old snippet didn't compile.
+- New text on check-ins, the lease and offline time, on promotions and promo codes, and on the license key that an order
+  from an offer already has.
+- Portal labels follow the portal: Seats, Maximum number of device activations, Floating license, Meters and credits.
+- The sample copies are those of the .NET SDK `0.1.0-beta.3`, the version on nuget.org.
+- The C library is not described as downloadable any more. The offline page says that a request file carries the computer's name.
 - A license activated for a signed-in user is kept for that person: `UserTokenLicensing.cs` takes the user's id and calls
   `UseSignedInUser`, and the sign-in page says what to do when several people use one device.
 - Releasing a license is described as the server does it now: the seat stays counted while a copy of the license file

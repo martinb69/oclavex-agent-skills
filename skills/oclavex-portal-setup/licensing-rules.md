@@ -60,6 +60,19 @@ security level to Anonymous when the app activates with a code alone, and create
 keys need Professional, Flex or Enterprise (Evaluation includes them). Each key takes a seat of its own; the seat
 is the key's, so the same YubiKey on another PC uses the same seat.
 
+## Check-ins, and how long a license works offline
+
+Three settings on the entitlement's or offer's **Rules** tab:
+
+| Setting | What it does | On a new entitlement |
+|---|---|---|
+| **Check-in interval** | How often the app checks in while the device is online. A new plan, a block or a hold reaches the device then. A missed check-in stops nothing. | 30 days |
+| **License lease time** | How long the license works without a check-in. With 0 it has no limit, and a released seat stays in use until the operator frees it. | 0 |
+| **Works offline past the renewal date for** | Subscriptions only: how long a device that can't check in keeps working after a renewal date. | 14 days |
+
+An operator who wants a block or an unpaid license to reach every device needs a lease time: a device that stays
+offline is only stopped by the end of its lease.
+
 ## Offline activation
 
 For a device that never goes online, the entitlement must allow offline activation (the switch **Allow offline activation**).

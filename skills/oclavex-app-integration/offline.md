@@ -2,7 +2,8 @@
 
 The license travels as files. Only the vendor's side reaches Oclavex.
 
-1. **On the device**, the app writes a *request file*: the activation code and the device's fingerprint.
+1. **On the device**, the app writes a *request file*: the activation code, the device's fingerprint and, unless the app
+   turns it off, the computer's name.
 2. **The customer carries it to the vendor** (USB stick, email from another PC). The vendor's operator uploads it on
    the portal's **Offline activation** page and gets a *response file*: a license signed for that one device.
 3. **Back on the device**, the app imports the response. It checks Oclavex's signature against the pinned keys and
@@ -30,6 +31,9 @@ Copy `code/dotnet/OfflineActivationSample/OfflineLicensing.cs`. It needs the pac
 **Keep the request file out of the project and the repository.** It carries the activation code, and for an
 Anonymous code the code is the credential. Write it to the user's own app data or a temp folder, and add the file
 name to `.gitignore` if it can land in a project folder.
+
+**The file also carries the computer's name in clear**, which is personal data; a comment in `OfflineLicensing.cs` leaves
+that out. Call `.WithNoDeviceName()` on the request builder, or `.WithDeviceName(name)` with a name the customer chose.
 
 | Step | Call |
 |---|---|
