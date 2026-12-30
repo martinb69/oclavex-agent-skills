@@ -143,8 +143,8 @@ could:
 
 | The license | After a release, the seat is free |
 |---|---|
-| has a lease time | when the lease would have ended |
-| has no lease time, or the seat is borrowed | once the operator frees it under **Activations**, or the customer resets the device |
+| has a lease time | when the lease would have ended, or when the borrow ends if that is later |
+| has no lease time, borrowed or not | once the operator frees it under **Activations**, or the customer resets the device |
 
 Until then the same device can activate again on the seat it left. So a test run on one machine can activate, release
 and activate again with one seat, while another machine may find every seat in use. Never tell the user that the seat

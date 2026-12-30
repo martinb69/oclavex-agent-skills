@@ -11,7 +11,9 @@ The `oclavex` plugin and its skills. The plugin has its own version, apart from 
 - New text on check-ins, the lease and offline time, on promotions and promo codes, and on the license key that an order
   from an offer already has.
 - The metering page says which figure to show a customer: `Allowance`, not `Limit`. The feedback page lists every reply address
-  in the order Oclavex uses.
+  in the order Oclavex uses. The page now names the meter the way the portal does.
+- A seat that a device gives back during a borrow frees by itself when the borrow ends, so the skills no longer send the
+  user to the operator for it. That is still needed on a license without a lease time.
 - Portal labels follow the portal: Seats, Maximum number of device activations, Floating license, Meters and credits.
 - The sample copies are those of the .NET SDK `0.1.0-beta.3`, the version on nuget.org.
 - The C library is not described as downloadable any more. The offline page says that a request file carries the computer's name.

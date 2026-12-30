@@ -7,10 +7,10 @@ it, the portal refuses the meter (**+ Create** below), and the app's usage calls
 ## A metered feature, step by step
 
 1. **Feature.** Create it with type **Metered** (incremental), and a unit such as "images" or "exports".
-2. **Monitored asset.** Saving the feature does **not** create its meter. The feature list's **Usage tracking**
-   column shows **+ Create**: click it, and the **Create monitored asset** dialog opens with the metric name, unit
+2. **Meter.** Saving the feature does **not** create its meter. The feature list's **Usage tracking**
+   column shows **+ Create**: click it, and the **Create meter** dialog opens with the meter name, unit
    and type filled in. Save it.
-3. **Period.** On the product's **Meters and credits** tab, open the monitored asset and its **Usage quota** card, and add
+3. **Period.** On the product's **Meters and credits** tab, open the meter with **Configure**, and in its **Usage quota** card add
    the metered usage there. It is created at once, with
    Period **Month** and **Resets at the calendar boundary** (00:00 UTC on the 1st). Change it only if the operator
    wants another period.
