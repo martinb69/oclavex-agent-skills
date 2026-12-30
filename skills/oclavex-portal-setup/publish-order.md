@@ -50,7 +50,8 @@ refused with `409 license.seat_limit_reached`.
 - **Licensing → Activations** lists the sessions, with device fingerprint and an "Evaluation" marker on the expiry
   date of a 14-day evaluation license. The refusal doesn't name the holder: find it here.
 - An app releases its own license (the developer's skill does this after each test run). With a lease time the seat
-  frees when the lease would have ended. Without one, during a borrow, or if the device is gone, use **Release seat** on the row when the portal shows it.
+  frees when the lease would have ended, or when the borrow ends if that is later. Without a lease time, or if the device is
+  gone, use **Release seat** on the row when the portal shows it.
 - Two clients on one PC (for example a REST script and the SDK) are two devices to Oclavex, because their
   fingerprints differ.
 
