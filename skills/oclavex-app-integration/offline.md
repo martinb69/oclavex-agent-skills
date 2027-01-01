@@ -32,8 +32,8 @@ Copy `code/dotnet/OfflineActivationSample/OfflineLicensing.cs`. It needs the pac
 Anonymous code the code is the credential. Write it to the user's own app data or a temp folder, and add the file
 name to `.gitignore` if it can land in a project folder.
 
-**The file also carries the computer's name in clear**, which is personal data; a comment in `OfflineLicensing.cs` leaves
-that out. Call `.WithNoDeviceName()` on the request builder, or `.WithDeviceName(name)` with a name the customer chose.
+**The request builder puts the computer's name in the file in clear**, which is personal data. `OfflineLicensing.cs` leaves
+the name out: it calls `.WithNoDeviceName()`. To name the device, pass a name the customer chose as `deviceName`.
 
 | Step | Call |
 |---|---|
