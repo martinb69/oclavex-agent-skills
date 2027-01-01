@@ -30,6 +30,10 @@ public sealed class PlanLicensing : ILicensing
     // The last export Oclavex didn't answer, with the key it was sent under: kept for trying that same export again.
     private (int Count, string Key)? _unanswered;
 
+    // How long the look for an approved plan change waits for Oclavex. Your app looks before it shows the plan, so a network
+    // that answers nothing must not hold that up for the HTTP client's 100 seconds.
+    private static readonly TimeSpan ApprovalLookWait = TimeSpan.FromSeconds(5);
+
     // signingKeys maps each key id to its public key.
     public PlanLicensing(string tenantUrl, IReadOnlyDictionary<string, string> signingKeys, string activationCode)
     {
@@ -58,11 +62,42 @@ public sealed class PlanLicensing : ILicensing
 
     public async Task<IResult<IEndUserLicenseAccessor>> ActivateAsync() => await _client.Session.AccessLicenseAsync();
 
-    // Call it after a plan change or the trial's end: the SDK's own renewals keep the values the license was activated with.
+    // Call it after a plan change or the trial's end. A renewal brings it at the next check-in; call this to have it now.
     public async Task<IResult<IEndUserLicenseAccessor>> RefreshAsync()
     {
         var refreshed = await _client.Session.RefreshLicenseAsync();
         return refreshed.IsSuccess ? await ActivateAsync() : Result.Failure<IEndUserLicenseAccessor>(refreshed);
+    }
+
+    // A request that waited for your approval is applied while your app isn't looking. Call this where your app shows the
+    // plan: it refreshes the license when a request was applied after the license was issued, and answers null when there
+    // is nothing to bring in. So it refreshes once for an approval, not at every start: a refresh activates again. Like the
+    // plan calls, it throws when Oclavex can't be reached, or gives no answer in a few seconds (TaskCanceledException); catch
+    // that and go on with the license you have.
+    public async Task<IResult<IEndUserLicenseAccessor>?> RefreshIfApprovedAsync(CancellationToken cancellationToken = default)
+    {
+        var license = await LicenseAsync();
+        var requests = await ListRequestsWithinAsync(ApprovalLookWait, cancellationToken);
+
+        // The license's issue time has whole seconds, so the approval's time is compared the same way.
+        var issued = license.LicenseValidation.LicensePeriod.IssuedAt.ToUnixTimeSeconds();
+        return requests.Any(r => r is { Applied: true, ReviewedAt: { } applied } && applied.ToUnixTimeSeconds() > issued)
+            ? await RefreshAsync()
+            : null;
+    }
+
+    private async Task<IReadOnlyList<PlanChangeRequestDto>> ListRequestsWithinAsync(TimeSpan wait, CancellationToken cancellationToken)
+    {
+        using var soon = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        soon.CancelAfter(wait);
+        try
+        {
+            return Answer(await _client.Session.Plans.ListPlanChangeRequestsAsync(soon.Token));
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new TaskCanceledException("Oclavex didn't answer in time.");
+        }
     }
 
     // During a trial it names the trial's plan, when the trial ends, and the plan after it: "Pro trial until Oct 26, then
@@ -80,7 +115,8 @@ public sealed class PlanLicensing : ILicensing
     }
 
     // The entitlement's policy decides: Applied on the answer means the new plan is in force now; otherwise the request
-    // waits for your approval. Refresh the license to get the new plan's values.
+    // waits for your approval. Refresh the license to get the new plan's values: RefreshIfApprovedAsync does that for a
+    // request you approve later.
     public async Task<PlanChangeRequestDto> ChangePlanAsync(string planName, CancellationToken cancellationToken = default)
     {
         await LicenseAsync();
@@ -176,8 +212,8 @@ public sealed class PlanLicensing : ILicensing
 
     public ValueTask DisposeAsync() => _client.DisposeAsync();
 
-    // The license the app holds now. The SDK renews its lease on its own, and each renewal comes with a new token, but its
-    // renewals keep the values the license was activated with: RefreshAsync brings new ones.
+    // The license the app holds now. The SDK renews its lease on its own, and each renewal comes with a new token. A new
+    // plan or the trial's end: a renewal brings it at the next check-in; call RefreshAsync to have it now.
     private async Task<IEndUserLicenseAccessor> LicenseAsync()
     {
         var access = await ActivateAsync();

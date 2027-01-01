@@ -15,6 +15,9 @@ public interface ILicensing : IAsyncDisposable
     // Asks Oclavex for the license again, so a new plan or the trial's end reaches the running app.
     Task<IResult<IEndUserLicenseAccessor>> RefreshAsync();
 
+    // Refreshes the license when a plan request was applied after the license was issued; null when there is none.
+    Task<IResult<IEndUserLicenseAccessor>?> RefreshIfApprovedAsync(CancellationToken cancellationToken = default);
+
     // The plans the customer can choose from, and the plan the entitlement is on.
     Task<MyPlanContextDto> GetPlansAsync(CancellationToken cancellationToken = default);
 
