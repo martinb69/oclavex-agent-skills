@@ -59,14 +59,17 @@ public sealed class OfflineLicensing : IAsyncDisposable
     public static INodeIdProvider DeviceOf(string? fingerprint) =>
         fingerprint is null ? DeviceNodeId.Create() : StaticNodeId.Create(fingerprint);
 
-    // Step 1, on the device: the request names the activation code and this device. It holds hashes of the device's
-    // traits, not the traits themselves, so the file is safe to carry; the code is the one thing in it worth a little care.
-    public static async Task<OfflineActivationRequest> WriteRequestAsync(string activationCode, string path, INodeIdProvider? nodeId = null)
+    // Step 1, on the device: the request names the activation code and this device. The device's traits are in it as
+    // hashes. The activation code is in plain text, so treat the file like the code itself. The computer's name is not
+    // sent. Pass deviceName to name the device in your customer's list of devices; that name is in plain text too.
+    public static async Task<OfflineActivationRequest> WriteRequestAsync(string activationCode, string path, INodeIdProvider? nodeId = null,
+        string? deviceName = null)
     {
-        var request = new OfflineActivationRequestBuilder()
+        var builder = new OfflineActivationRequestBuilder()
             .WithActivationCode(activationCode)
-            .WithNodeId(nodeId ?? DeviceNodeId.Create())
-            .Build();
+            .WithNodeId(nodeId ?? DeviceNodeId.Create());
+        // Without either call the builder sends the computer's name, which is often a person's name.
+        var request = (string.IsNullOrWhiteSpace(deviceName) ? builder.WithNoDeviceName() : builder.WithDeviceName(deviceName)).Build();
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         await OfflineActivationRequestWriter.WriteToFileAsync(request, path);
         return request;

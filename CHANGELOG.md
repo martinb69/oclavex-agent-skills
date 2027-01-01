@@ -15,7 +15,7 @@ The `oclavex` plugin and its skills. The plugin has its own version, apart from 
 - A seat that a device gives back during a borrow frees by itself when the borrow ends, so the skills no longer send the
   user to the operator for it. That is still needed on a license without a lease time.
 - Portal labels follow the portal: Seats, Maximum number of device activations, Floating license, Meters and credits.
-- The sample copies are those of the .NET SDK `0.1.0-beta.3`, the version on nuget.org.
+- The sample copies are those of the .NET SDK `0.1.0-beta.6`, the version on nuget.org.
 - The C library is not described as downloadable any more. The offline page says that a request file carries the computer's name.
 - A license activated for a signed-in user is kept for that person: `UserTokenLicensing.cs` takes the user's id and calls
   `UseSignedInUser`, and the sign-in page says what to do when several people use one device.

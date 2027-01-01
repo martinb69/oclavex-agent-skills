@@ -73,5 +73,5 @@ A customer enters a promo code in the user portal, or the operator enters it on 
 **Promotions** → **Apply a promo code…**. To give the promotion without a code, use **Give to a customer…** in its row menu.
 **Pause** stops new uses; customers who have the promotion keep it until it ends.
 
-**Entering a promo code inside an app needs a newer SDK than `0.1.0-beta.3`.** Ask the developer which version the app uses
-before you start a promotion: beta.3 can also misread a license that a promotion changed.
+**Entering a promo code inside an app needs SDK `0.1.0-beta.4` or later.** Ask the developer which version the app uses
+before you start a promotion: an older one can also misread a license that a promotion changed.

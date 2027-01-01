@@ -3,7 +3,7 @@
   "sources": [
     {
       "repository": "martinb69/monetizeit-dotnet",
-      "commit": "80ae676e8ebdbbf2b4f9628021e9a5950927f2a6",
+      "commit": "1965540b0e040220d6664bf3ce483c4a26556fd6",
       "files": {
         "dotnet/samples/BasicSample/ActivationCodeLicensing.cs": "dotnet/BasicSample/ActivationCodeLicensing.cs",
         "dotnet/samples/AuthFlowsDemo/Licensing/ActivationCodeLicensing.cs": "dotnet/AuthFlows/ActivationCodeLicensing.cs",

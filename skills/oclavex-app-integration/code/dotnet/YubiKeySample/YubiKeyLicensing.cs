@@ -159,8 +159,8 @@ public sealed class YubiKeyLicensing : ILicensing
     //    a. WriteRequestAsync writes the request file: the activation code, the key's fingerprint and the YubiKey's
     //       attestation, and the key signs it. Anyone can copy an attestation, but not the key, so the signature shows
     //       the request came from this key. It is made when the file is written: it does not show the key is plugged in
-    //       when the seller answers. On a key that asks for a touch it takes two: one for the key's fingerprint, one for
-    //       the signature.
+    //       when the seller answers. The file leaves out the computer's name; WithDeviceName puts a name in.
+    //       On a key that asks for a touch it takes two: one for the key's fingerprint, one for the signature.
     //    b. The seller sends the file to Oclavex (the portal's Offline activation page), which checks the attestation and
     //       the signature and signs a license for the key into a response file.
     //    c. InstallResponseAsync checks Oclavex's signature on the response, refuses a license made for another key, and
@@ -175,6 +175,7 @@ public sealed class YubiKeyLicensing : ILicensing
             request = new OfflineActivationRequestBuilder()
                 .WithActivationCode(activationCode)
                 .WithNodeId(YubiKey)
+                .WithNoDeviceName()
                 .Build();
         }
         catch (Exception e) when (e is YubiKeyException or OperationCanceledException)
